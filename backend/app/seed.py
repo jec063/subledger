@@ -62,9 +62,9 @@ def seed(db: Session, *, claim_demo: bool = False) -> None:
         oid = uuid5(NAMESPACE_URL, f"https://subledger.example/synthetic/{slug}")
         created = db.scalar(
             insert(Organization)
-            .returning(Organization.id)
             .values(id=oid, name=name, slug=slug, timezone=zone)
             .on_conflict_do_nothing()
+            .returning(Organization.id)
         )
         org = db.get(Organization, oid, with_for_update=True)
         if not org or org.slug != slug:

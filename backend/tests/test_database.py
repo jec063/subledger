@@ -2,12 +2,13 @@ from uuid import uuid4
 
 import pytest
 from alembic.config import Config
-from sqlalchemy import Engine, delete, func, inspect, select
+from sqlalchemy import Engine, delete, func, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from alembic import command
-from app.models import Department, Organization, Vendor
+from app.models import Department, Membership, Organization, User, Vendor
+from app.operator import bootstrap
 from app.seed import seed
 
 
@@ -15,11 +16,36 @@ def test_migration_round_trip(database: Engine) -> None:
     config = Config("alembic.ini")
     command.downgrade(config, "base")
     assert set(inspect(database).get_table_names()) == {"alembic_version"}
+    command.upgrade(config, "4f7c9da449bb")
+    with database.begin() as conn:
+        conn.exec_driver_sql(
+            "INSERT INTO organizations(name,slug) VALUES ('Legacy','legacy')"
+        )
+        for table in ("departments", "vendors"):
+            conn.exec_driver_sql(
+                f"INSERT INTO {table}(name,organization_id) SELECT 'Legacy',id FROM organizations"
+            )
     command.upgrade(config, "head")
     command.check(config)
+    with database.connect() as conn:
+        for table in ("organizations", "departments", "vendors"):
+            assert (
+                conn.exec_driver_sql(f"SELECT name FROM {table}").scalar_one()
+                == "Legacy"
+            )
+        assert (
+            conn.exec_driver_sql("SELECT count(*) FROM memberships").scalar_one() == 0
+        )
+    command.downgrade(config, "base")
+    command.upgrade(config, "head")
     inspector = inspect(database)
     assert set(inspector.get_table_names()) == {
         "alembic_version",
+        "credentials",
+        "users",
+        "memberships",
+        "invitations",
+        "audit_events",
         "organizations",
         "departments",
         "vendors",
@@ -93,3 +119,42 @@ def test_seed_skips_unrelated_slug(db: Session) -> None:
     assert org.name == "Unrelated"
     for model in (Department, Vendor):
         assert db.scalar(select(model).where(model.organization_id == org.id)) is None
+
+
+def test_owner_check_at_commit(db: Session) -> None:
+    db.add(Organization(name="Unowned", slug="unowned"))
+    db.flush()
+    with pytest.raises(IntegrityError, match="Organization requires an owner"):
+        db.execute(text("SET CONSTRAINTS ALL IMMEDIATE"))
+
+
+def test_bootstrap_legacy(database: Engine) -> None:
+    config = Config("alembic.ini")
+    command.downgrade(config, "4f7c9da449bb")
+    with database.begin() as conn:
+        oid = conn.exec_driver_sql(
+            "INSERT INTO organizations(name,slug) VALUES ('Legacy','legacy') RETURNING id"
+        ).scalar_one()
+    command.upgrade(config, "head")
+    try:
+        with Session(database) as db:
+            seed(db, claim_demo=True)
+            db.flush()
+            user = db.scalars(select(User)).first()
+            assert user
+            assert not db.scalar(
+                select(Membership).where(Membership.organization_id == oid)
+            )
+            bootstrap(db, oid, user)
+            db.flush()
+            with pytest.raises(ValueError):
+                bootstrap(db, oid, user)
+            assert (
+                db.scalar(
+                    select(Membership.role).where(Membership.organization_id == oid)
+                )
+                == "OWNER"
+            )
+    finally:
+        with database.begin() as conn:
+            conn.execute(delete(Organization).where(Organization.id == oid))
