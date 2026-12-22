@@ -1,6 +1,6 @@
 [project]
 name = "subledger"
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
  "fastapi>=0.115,<1",
@@ -10,6 +10,7 @@ dependencies = [
  "alembic>=1.15,<2",
  "uvicorn>=0.34,<1",
  "tzdata",
+ "email-validator>=2.4.0",
 ]
 
 [dependency-groups]

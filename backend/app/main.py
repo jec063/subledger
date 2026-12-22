@@ -1,4 +1,6 @@
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import (
@@ -8,14 +10,18 @@ from sqlalchemy.exc import (
     TimeoutError,
 )
 
+from app.api.management import router as management_router
 from app.api.routes import DB, router
+from app.auth import router as auth_router
 
 app = FastAPI(
     title="SubLedger",
-    version="0.1.0",
-    description="Synthetic local directory. No authentication.",
+    version="0.2.0",
+    description="Local directory. Exchange a one-time code for a bearer session.",
 )
 app.include_router(router)
+app.include_router(auth_router)
+app.include_router(management_router)
 
 
 @app.exception_handler(SQLAlchemyError)
@@ -32,5 +38,18 @@ def health() -> dict[str, str]:
 
 @app.get("/ready")
 def ready(db: DB) -> dict[str, str]:
-    db.execute(text("SELECT 1 FROM organizations, departments, vendors LIMIT 0"))
+    db.execute(
+        text(
+            "SELECT 1 FROM organizations, departments, vendors, memberships, users, credentials, invitations, audit_events LIMIT 0"
+        )
+    )
     return {"status": "ready"}
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    if request.url.path == "/api/v1/auth/login":
+        return JSONResponse({"detail": "Invalid login request"}, status_code=422)
+    return await request_validation_exception_handler(request, exc)

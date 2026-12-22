@@ -1,7 +1,16 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, func
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -76,3 +85,107 @@ for model in (Department, Vendor):
         func.lower(model.name),
         unique=True,
     )
+
+
+class IdentityRow(Base):
+    __abstract__ = True
+    id: Mapped[UUID] = mapped_column(
+        primary_key=True, server_default=func.gen_random_uuid()
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
+
+
+class User(IdentityRow):
+    __tablename__ = "users"
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    display_name: Mapped[str] = mapped_column(String(120))
+    active: Mapped[bool] = mapped_column(server_default="true")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.clock_timestamp(),
+    )
+    __table_args__ = (
+        CheckConstraint(
+            "email=lower(btrim(email)) AND email<>''", name="normalized_email"
+        ),
+    )
+
+
+class Credential(Base):
+    __tablename__ = "credentials"
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    purpose: Mapped[str] = mapped_column(String(10))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    __table_args__ = (
+        CheckConstraint("purpose IN ('login','session')", name="valid_purpose"),
+    )
+
+
+class TenantRow(IdentityRow):
+    __abstract__ = True
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="RESTRICT")
+    )
+
+
+class Membership(TenantRow):
+    __tablename__ = "memberships"
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    role: Mapped[str] = mapped_column(String(10))
+    active: Mapped[bool] = mapped_column(server_default="true")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.clock_timestamp(),
+    )
+    __table_args__ = (
+        UniqueConstraint("organization_id", "user_id", name="one_membership"),
+        CheckConstraint(
+            "role IN ('OWNER','ADMIN','MEMBER','VIEWER') AND (role <> 'OWNER' OR active)",
+            name="valid_member",
+        ),
+        Index(
+            "unique_owner",
+            "organization_id",
+            unique=True,
+            postgresql_where=text("role='OWNER'"),
+        ),
+    )
+
+
+class Invitation(TenantRow):
+    __tablename__ = "invitations"
+    recipient_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    invited_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    role: Mapped[str] = mapped_column(String(10))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (
+        CheckConstraint(
+            "role IN ('ADMIN','MEMBER','VIEWER')", name="valid_invite_role"
+        ),
+        CheckConstraint(
+            "accepted_at IS NULL OR revoked_at IS NULL", name="one_outcome"
+        ),
+        Index(
+            "open_invite",
+            "organization_id",
+            "recipient_id",
+            unique=True,
+            postgresql_where=text("accepted_at IS NULL AND revoked_at IS NULL"),
+        ),
+    )
+
+
+class AuditEvent(TenantRow):
+    __tablename__ = "audit_events"
+    actor_user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    action: Mapped[str] = mapped_column(String(50))
+    resource_type: Mapped[str] = mapped_column(String(32))
+    resource_id: Mapped[UUID]
+    __table_args__ = (Index("audit_page", "organization_id", "created_at", "id"),)
