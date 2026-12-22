@@ -9,13 +9,15 @@ from sqlalchemy.exc import (
 )
 
 from app.api.routes import DB, router
+from app.auth import router as auth_router
 
 app = FastAPI(
     title="SubLedger",
-    version="0.1.0",
-    description="Synthetic local directory. No authentication.",
+    version="0.2.0",
+    description="Local directory. Exchange a one-time code for a bearer session.",
 )
 app.include_router(router)
+app.include_router(auth_router)
 
 
 @app.exception_handler(SQLAlchemyError)
@@ -32,5 +34,9 @@ def health() -> dict[str, str]:
 
 @app.get("/ready")
 def ready(db: DB) -> dict[str, str]:
-    db.execute(text("SELECT 1 FROM organizations, departments, vendors LIMIT 0"))
+    db.execute(
+        text(
+            "SELECT 1 FROM organizations, departments, vendors, memberships, users, credentials, invitations, audit_events LIMIT 0"
+        )
+    )
     return {"status": "ready"}
