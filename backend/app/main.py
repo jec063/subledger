@@ -1,4 +1,6 @@
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import (
@@ -42,3 +44,12 @@ def ready(db: DB) -> dict[str, str]:
         )
     )
     return {"status": "ready"}
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    if request.url.path == "/api/v1/auth/login":
+        return JSONResponse({"detail": "Invalid login request"}, status_code=422)
+    return await request_validation_exception_handler(request, exc)

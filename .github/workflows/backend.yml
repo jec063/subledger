@@ -37,4 +37,17 @@ jobs:
       - run: uv run --locked mypy app tests
       - run: uv run --locked alembic upgrade head
       - run: uv run --locked alembic check
-      - run: uv run --locked pytest -ra
+      - name: Verify repeatable identity provisioning
+        run: |
+          uv run --locked python -m app.seed
+          uv run --locked python -m app.seed
+      - run: uv run --locked pytest -v -ra
+      - name: Smoke test default Compose stack
+        working-directory: .
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          docker compose up --build --wait --wait-timeout 120
+          docker compose exec -T api python -m app.seed
+          curl -fsS http://127.0.0.1:8800/ready
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8800/api/v1/me)" = 401
+          docker compose down
