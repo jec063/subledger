@@ -1,8 +1,10 @@
 # SubLedger
 
-SubLedger helps finance and IT teams track software contracts, purchased seats, normalized costs and upcoming renewals across organizations. Milestone 3 provides a FastAPI backend with local passwordless sessions, membership permissions and transactional audit history. All demonstration prices are fictional.
+SubLedger helps finance and IT teams track software contracts, purchased seats, normalized costs and upcoming renewals across organizations. The React dashboard connects to FastAPI and PostgreSQL with local passwordless sessions, membership permissions and transactional audit history. All demonstration prices are fictional.
 
-[Financial rules and API examples](docs/financial-model.md) · [Three demo dashboards](docs/demo-dashboard.md) · [Architecture](docs/architecture.md)
+![Harbour Analytics in the SubLedger dashboard](docs/screenshots/overview.png)
+
+[Frontend guide and interview notes](docs/frontend.md) · [Financial rules and API examples](docs/financial-model.md) · [Three demo dashboards](docs/demo-dashboard.md) · [Architecture](docs/architecture.md)
 
 **Local development only.** Use synthetic data, keep the loopback binding and never forward this service publicly. Anyone with Docker or database access is a trusted identity operator.
 
@@ -13,11 +15,16 @@ Requires Docker Compose v2 with BuildKit, OpenSSL, Bash, curl and jq.
 ```bash
 git clone https://github.com/jec063/subledger.git
 cd subledger
-printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env
+printf 'POSTGRES_PASSWORD=%s\nVITE_REFERENCE_DATE=2027-01-01\n' "$(openssl rand -hex 24)" > .env
 docker compose up --build --wait
 docker compose exec api python -m app.seed --reference-date 2027-01-01
 curl -fsS http://127.0.0.1:8800/ready
+docker compose exec api python -m app.operator admin@example.com
 ```
+
+Open [SubLedger](http://127.0.0.1:5173) **on the machine running Docker**. Paste the last command's output into Sign-in code within five minutes. Use the workspace selector to switch from Harbour Analytics (Admin) to Southern Cross Design (Owner). Refreshing the page discards the in-memory bearer token. Run the operator command again to sign back in. Sign out explicitly to invalidate the session on the server.
+
+The demo date appears beside the organization name. Use **Use today** for local reporting or remove VITE_REFERENCE_DATE from .env before starting to default to the organization's date. The date changes projections and status. Writes always use the actual organization clock.
 
 **Existing checkout** — keep your original .env and volume. The API runs Alembic automatically. Existing organizations remain inaccessible. Only for the three original synthetic UUIDs and slugs, run `docker compose exec api python -m app.seed --claim-demo` after verifying those records. See [legacy ownership](docs/architecture.md#legacy-ownership) for the separate operator workflow.
 
@@ -85,6 +92,7 @@ All paths below start with /api/v1 except public GET /health and GET /ready. O m
 | /auth/login | POST | Single-use code |
 | /auth/logout | POST | Current session |
 | /me | GET | Current user |
+| /me/memberships | GET | Own active organization IDs and roles |
 | /me/invitations | GET | Recipient inbox |
 | /me/invitations/{invite_id}/accept | POST | Recipient only |
 | O | GET, POST | My organizations or create as owner |
@@ -113,6 +121,8 @@ All paths below start with /api/v1 except public GET /health and GET /ready. O m
 Lists return arrays with limit (1–100, default 25) and offset (default 0). Lookup and scope checks precede pagination. Invalid or expired credentials give 401, denied actions 403, missing or inaccessible resources 404, duplicates or ineligible transfers 409, invalid inputs 422 and database connection failures 503.
 
 ## Verify
+
+See [frontend checks and a disposable browser test run](docs/frontend.md#verification). The test workflow creates contracts. Keep it separate from your regular demo.
 
 ```bash
 docker compose exec api alembic current
