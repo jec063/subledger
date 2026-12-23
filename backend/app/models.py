@@ -1,16 +1,20 @@
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
+    Numeric,
     String,
     UniqueConstraint,
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -79,6 +83,9 @@ class Vendor(Owned):
 
 
 for model in (Department, Vendor):
+    UniqueConstraint(
+        model.organization_id, model.id, name=f"uq_{model.__tablename__}_tenant_id"
+    )
     Index(
         f"uq_{model.__tablename__}_org_name",
         model.organization_id,
@@ -183,9 +190,95 @@ class Invitation(TenantRow):
 
 
 class AuditEvent(TenantRow):
+    changes: Mapped[dict[str, dict[str, str | None]] | None] = mapped_column(
+        JSONB(none_as_null=True)
+    )
     __tablename__ = "audit_events"
     actor_user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     action: Mapped[str] = mapped_column(String(50))
     resource_type: Mapped[str] = mapped_column(String(32))
     resource_id: Mapped[UUID]
     __table_args__ = (Index("audit_page", "organization_id", "created_at", "id"),)
+
+
+class Priced(Owned):
+    __abstract__ = True
+    vendor_id: Mapped[UUID]
+    pricing_model: Mapped[str] = mapped_column(String(12))
+    currency: Mapped[str] = mapped_column(String(3))
+    billing_frequency: Mapped[str] = mapped_column(String(12))
+
+
+class Plan(Priced):
+    __tablename__ = "plans"
+    default_unit_price: Mapped[Decimal] = mapped_column(Numeric())
+    description: Mapped[str | None] = mapped_column(String(500))
+    active: Mapped[bool] = mapped_column(server_default="true")
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "vendor_id"], ["vendors.organization_id", "vendors.id"]
+        ),
+        UniqueConstraint("organization_id", "vendor_id", "id", name="plan_vendor_key"),
+        Index(
+            "unique_plan",
+            "organization_id",
+            "vendor_id",
+            text("lower(name)"),
+            unique=True,
+        ),
+    )
+
+
+class Subscription(Priced):
+    __tablename__ = "subscriptions"
+    plan_id: Mapped[UUID]
+    department_id: Mapped[UUID | None]
+    unit_price: Mapped[Decimal] = mapped_column(Numeric())
+    quantity: Mapped[int]
+    start_date: Mapped[date]
+    end_date: Mapped[date | None]
+    auto_renew: Mapped[bool]
+    cancellation_requested_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True)
+    )
+    cancellation_effective_date: Mapped[date | None]
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "vendor_id", "plan_id"],
+            ["plans.organization_id", "plans.vendor_id", "plans.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "department_id"],
+            ["departments.organization_id", "departments.id"],
+        ),
+        CheckConstraint(
+            "quantity BETWEEN 1 AND 1000000 AND (pricing_model='PER_SEAT' OR quantity=1)",
+            name="contract_quantity",
+        ),
+        CheckConstraint(
+            "(end_date IS NULL OR end_date > start_date) AND (auto_renew OR end_date IS NOT NULL)",
+            name="valid_term",
+        ),
+        CheckConstraint(
+            "(cancellation_requested_at IS NULL) = (cancellation_effective_date IS NULL) AND (end_date IS NULL OR cancellation_effective_date < end_date)",
+            name="valid_cancellation",
+        ),
+        Index("contract_vendor", "organization_id", "vendor_id", "plan_id"),
+        Index("contract_department", "organization_id", "department_id"),
+        Index("contract_start", "organization_id", "start_date"),
+        Index("contract_name", "organization_id", text("lower(name)"), "id"),
+    )
+
+
+for table, price in (
+    (Base.metadata.tables["plans"], "default_unit_price"),
+    (Base.metadata.tables["subscriptions"], "unit_price"),
+):
+    for label, condition in {
+        "name": "name ~ '[^[:space:]]'",
+        "model": "pricing_model IN ('PER_SEAT','FLAT_RATE')",
+        "frequency": "billing_frequency IN ('MONTHLY','QUARTERLY','SEMIANNUAL','ANNUAL')",
+        "currency": "currency IN ('AUD','USD','NZD','EUR','GBP','CAD','JPY','SGD')",
+        "price": f"{price} BETWEEN 0 AND 999999999.99 AND scale({price}) <= CASE WHEN currency='JPY' THEN 0 ELSE 2 END",
+    }.items():
+        CheckConstraint(condition, name=f"{table.name}_{label}", table=table)

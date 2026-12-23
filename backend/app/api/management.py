@@ -48,6 +48,7 @@ class InviteOut(BaseModel):
 
 
 class EventOut(BaseModel):
+    changes: dict[str, dict[str, str | None]] | None = None
     id: UUID
     organization_id: UUID
     actor_user_id: UUID
@@ -295,7 +296,11 @@ def accept(db: DB, actor: Actor, invite_id: UUID) -> Membership:
     return recipient
 
 
-@router.get(ORG + "/audit-events", response_model=list[EventOut])
+@router.get(
+    ORG + "/audit-events",
+    response_model=list[EventOut],
+    response_model_exclude_none=True,
+)
 def events(
     db: DB,
     actor: Auditor,
