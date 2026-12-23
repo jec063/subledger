@@ -232,11 +232,15 @@ export function Pager({
 }) {
   return offset || more ? (
     <div className="pager">
-      <button disabled={!offset} onClick={() => go(offset - size)}>
+      <button
+        type="button"
+        disabled={!offset}
+        onClick={() => go(offset - size)}
+      >
         <ArrowLeft /> Previous
       </button>
       Page {offset / size + 1}
-      <button disabled={!more} onClick={() => go(offset + size)}>
+      <button type="button" disabled={!more} onClick={() => go(offset + size)}>
         Next <ArrowRight />
       </button>
     </div>

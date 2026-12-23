@@ -11,6 +11,7 @@ from sqlalchemy.exc import (
 )
 
 from app.api.finance import router as finance_router
+from app.api.licences import router as licence_router
 from app.api.management import router as management_router
 from app.api.routes import DB, router
 from app.auth import router as auth_router
@@ -24,6 +25,7 @@ app.include_router(router)
 app.include_router(auth_router)
 app.include_router(management_router)
 app.include_router(finance_router)
+app.include_router(licence_router)
 
 
 @app.exception_handler(SQLAlchemyError)
@@ -42,7 +44,7 @@ def health() -> dict[str, str]:
 def ready(db: DB) -> dict[str, str]:
     db.execute(
         text(
-            "SELECT 1 FROM organizations, departments, vendors, memberships, users, credentials, invitations, audit_events, plans, subscriptions LIMIT 0"
+            "SELECT 1 FROM organizations, departments, vendors, memberships, users, credentials, invitations, audit_events, plans, subscriptions, employees, assignments, usage_observations LIMIT 0"
         )
     )
     return {"status": "ready"}

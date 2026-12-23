@@ -14,6 +14,7 @@ PERMISSIONS = {
     "MEMBER": {"read", "vendor"},
     "ADMIN": {
         "finance",
+        "licences",
         "read",
         "vendor",
         "department",
@@ -23,6 +24,7 @@ PERMISSIONS = {
     },
     "OWNER": {
         "finance",
+        "licences",
         "read",
         "vendor",
         "department",
@@ -92,3 +94,6 @@ def audit(db: Session, org: UUID, actor: UUID, action: str, resource: UUID) -> N
             resource_id=resource,
         )
     )
+
+
+Licences = Annotated[Membership, Depends(authorize("licences"))]

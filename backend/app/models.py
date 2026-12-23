@@ -230,6 +230,8 @@ class Plan(Priced):
 
 
 class Subscription(Priced):
+    minimum_seats: Mapped[int | None]
+    reduction_policy: Mapped[str] = mapped_column(String(12), server_default="UNKNOWN")
     __tablename__ = "subscriptions"
     plan_id: Mapped[UUID]
     department_id: Mapped[UUID | None]
@@ -254,6 +256,14 @@ class Subscription(Priced):
         CheckConstraint(
             "quantity BETWEEN 1 AND 1000000 AND (pricing_model='PER_SEAT' OR quantity=1)",
             name="contract_quantity",
+        ),
+        UniqueConstraint("organization_id", "id", name="contract_scope"),
+        CheckConstraint(
+            "minimum_seats IS NULL OR (pricing_model='PER_SEAT' AND minimum_seats BETWEEN 1 AND quantity)",
+            name="seat_floor",
+        ),
+        CheckConstraint(
+            "reduction_policy IN ('UNKNOWN','RENEWAL','BLOCKED')", name="seat_policy"
         ),
         CheckConstraint(
             "(end_date IS NULL OR end_date > start_date) AND (auto_renew OR end_date IS NOT NULL)",
@@ -282,3 +292,102 @@ for table, price in (
         "price": f"{price} BETWEEN 0 AND 999999999.99 AND scale({price}) <= CASE WHEN currency='JPY' THEN 0 ELSE 2 END",
     }.items():
         CheckConstraint(condition, name=f"{table.name}_{label}", table=table)
+
+
+class Employee(Owned):
+    __tablename__ = "employees"
+    reference: Mapped[str] = mapped_column(String(120))
+    work_email: Mapped[str] = mapped_column(String(254))
+    job_title: Mapped[str] = mapped_column(String(120))
+    department_id: Mapped[UUID | None]
+    status: Mapped[str] = mapped_column(String(12))
+    start_date: Mapped[date]
+    end_date: Mapped[date | None]
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "department_id"],
+            ["departments.organization_id", "departments.id"],
+        ),
+        UniqueConstraint("organization_id", "id", name="employee_scope"),
+        UniqueConstraint("organization_id", "work_email", name="employee_email"),
+        UniqueConstraint("organization_id", "reference", name="employee_ref"),
+        CheckConstraint(
+            "work_email=lower(btrim(work_email)) AND reference=upper(btrim(reference)) AND btrim(name)<>''",
+            name="employee_normalized",
+        ),
+        CheckConstraint(
+            "status IN ('ACTIVE','ON_LEAVE','DEPARTED') AND (status='DEPARTED')=(end_date IS NOT NULL) AND (end_date IS NULL OR end_date>start_date)",
+            name="employment_term",
+        ),
+        Index("employee_page", "organization_id", text("lower(name)"), "id"),
+        Index("department_roster", "organization_id", "department_id", "status"),
+    )
+
+
+class Assignment(TenantRow):
+    __tablename__ = "assignments"
+    employee_id: Mapped[UUID]
+    subscription_id: Mapped[UUID]
+    assigned_on: Mapped[date]
+    revoked_on: Mapped[date | None]
+    assigned_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    revoked_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    source: Mapped[str] = mapped_column(String(12))
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "employee_id"],
+            ["employees.organization_id", "employees.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "subscription_id"],
+            ["subscriptions.organization_id", "subscriptions.id"],
+        ),
+        UniqueConstraint("organization_id", "id", name="assignment_scope"),
+        CheckConstraint(
+            "source IN ('MANUAL','SYNTHETIC') AND (revoked_on IS NULL)=(revoked_by IS NULL) AND (revoked_on IS NULL OR revoked_on>=assigned_on)",
+            name="assignment_term",
+        ),
+        Index(
+            "seat_history",
+            "organization_id",
+            "subscription_id",
+            "assigned_on",
+            "revoked_on",
+        ),
+        Index("employee_history", "organization_id", "employee_id", "assigned_on"),
+        Index(
+            "open_seat",
+            "subscription_id",
+            "employee_id",
+            unique=True,
+            postgresql_where=text("revoked_on IS NULL"),
+        ),
+    )
+
+
+class Observation(TenantRow):
+    __tablename__ = "usage_observations"
+    assignment_id: Mapped[UUID]
+    observed_on: Mapped[date]
+    coverage_start: Mapped[date]
+    coverage_end: Mapped[date]
+    last_activity: Mapped[date | None]
+    source: Mapped[str] = mapped_column(String(12))
+    recorded_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "assignment_id"],
+            ["assignments.organization_id", "assignments.id"],
+        ),
+        CheckConstraint(
+            "source IN ('MANUAL','SYNTHETIC') AND coverage_start<=coverage_end AND coverage_end<=observed_on AND (last_activity IS NULL OR last_activity BETWEEN coverage_start AND coverage_end)",
+            name="observation_term",
+        ),
+        Index(
+            "last_evidence",
+            "organization_id",
+            "assignment_id",
+            "observed_on",
+            "created_at",
+        ),
+    )

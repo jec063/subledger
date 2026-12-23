@@ -67,6 +67,12 @@ def portfolio(db: Session, org: UUID, reference: date, office: int) -> None:
                 name=f"{vendor} {name}",
                 unit_price=unit,
                 quantity=seats + office if seats else 1,
+                minimum_seats={0: 18, 1: 8, 4: 16}.get(i),
+                reduction_policy="RENEWAL"
+                if i in (0, 1, 4)
+                else "BLOCKED"
+                if i == 5
+                else "UNKNOWN",
                 department_id=uuid5(org, "department/" + team) if team else None,
                 start_date=reference + timedelta(days=12) if i == 12 else start,
                 end_date=end,

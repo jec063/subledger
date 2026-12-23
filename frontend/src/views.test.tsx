@@ -231,3 +231,106 @@ it("blocks a contract with invalid currency precision before review", async () =
   expect(await screen.findByText(/valid currency precision/)).toBeVisible();
   expect(screen.queryByText("Confirm subscription")).toBeNull();
 });
+
+import { EmployeeForm, Assignments } from "./Employees";
+import { Assign, Calculator, InventoryDetail } from "./Licences";
+import type { S } from "./api";
+const sample = {
+  id: "slack",
+  name: "Workspace",
+  assigned: 16,
+  purchased: 20,
+  unassigned: 4,
+  reserved: 0,
+  minimum_seats: 18,
+  eligible_seats: 2,
+  currency: "AUD",
+  eligible_on: "2027-01-04",
+} as S["Inventory"];
+it("creates a licence recipient without creating a login", async () => {
+  const close = vi.fn();
+  const fetcher = vi.fn(async () => Response.json([]));
+  vi.stubGlobal("fetch", fetcher);
+  view(<EmployeeForm close={close} />);
+  for (const [name, value] of [
+    ["Full name", "Sam Park"],
+    ["Work email", "sam@example.com"],
+    ["Employee reference", "P01"],
+    ["Job title", "Designer"],
+  ]) {
+    fireEvent.change(await screen.findByLabelText(name), { target: { value } });
+  }
+  await userEvent.click(screen.getByText("Save employee"));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  expect(fetcher).toHaveBeenCalledWith(
+    "/api/v1/organizations/one/employees",
+    expect.objectContaining({
+      method: "POST",
+      body: expect.stringContaining("sam@example.com"),
+    }),
+  );
+});
+it("requires selection and reports a concurrent capacity conflict", async () => {
+  vi.stubGlobal("fetch", async (url: string) =>
+    url.includes("/assignments")
+      ? Response.json({ detail: "No seats available" }, { status: 409 })
+      : Response.json([
+          { id: "p", name: "Sam", reference: "P01", start_date: "2025-01-01" },
+        ]),
+  );
+  view(<Assign row={sample} close={vi.fn()} />);
+  expect(await screen.findByText("4 of 20 available")).toBeVisible();
+  const submit = await screen.findByText("Confirm assignment");
+  expect(submit).toBeDisabled();
+  await userEvent.selectOptions(screen.getByRole("combobox"), "p");
+  await userEvent.click(submit);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "No seats available",
+  );
+});
+it("uses server estimates and bounds the scenario at the eligible minimum", async () => {
+  vi.stubGlobal("fetch", async (url: string) =>
+    Response.json({
+      current_annual: "3600",
+      proposed_annual: "3240",
+      annual_difference: "360",
+      monthly_difference: url.includes("proposed=18") ? "30" : "15",
+    }),
+  );
+  view(<Calculator row={sample} />);
+  expect(await screen.findByText("A$30.00")).toBeVisible();
+  const input = screen.getByRole("slider");
+  expect(input).toHaveAttribute("min", "18");
+  fireEvent.change(input, { target: { value: "19" } });
+  expect(await screen.findByText("A$15.00")).toBeVisible();
+});
+it("keeps missing evidence distinct from inactivity", async () => {
+  vi.stubGlobal("fetch", async () =>
+    Response.json([
+      {
+        id: "a",
+        subscription: "Workspace",
+        source: "MANUAL",
+        assigned_on: "2026-01-01",
+        currency: "JPY",
+        monthly_cost: "1250",
+        classification: "UNKNOWN",
+        current_seat: true,
+      },
+    ]),
+  );
+  view(<Assignments path="/employees/p" days="30" />);
+  expect(await screen.findByText("Unknown")).toBeVisible();
+  expect(screen.getByText(/¥1,250/)).toBeVisible();
+  expect(screen.queryByText("Inactive candidate")).toBeNull();
+});
+it("never requests individual records for a viewer without entitlement", async () => {
+  const fetcher = vi.fn(async () => Response.json({ items: [] }));
+  vi.stubGlobal("fetch", fetcher);
+  view(<InventoryDetail />, "VIEWER");
+  expect(
+    await screen.findByText("No current per-seat entitlement"),
+  ).toBeVisible();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText("Assign licence")).toBeNull();
+});

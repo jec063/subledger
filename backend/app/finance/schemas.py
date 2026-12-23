@@ -80,6 +80,8 @@ class Cancel(Input):
 
 
 class ContractOut(ContractCreate):
+    minimum_seats: int | None
+    reduction_policy: str
     id: UUID
     organization_id: UUID
     unit_price: Price

@@ -317,6 +317,11 @@ export function Details() {
       <div className="panel pad">
         <div className="between">
           <h2>Contract terms</h2>
+          {row.pricing_model === "PER_SEAT" && (
+            <Link className="text" to={"/licences/" + row.id}>
+              Licence assignments <ChevronRight />
+            </Link>
+          )}
           <Badge value={row.status} />
         </div>
         {row.cancellation_effective_date && (
