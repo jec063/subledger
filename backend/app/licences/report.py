@@ -11,7 +11,7 @@ from sqlalchemy import column, select, text
 from sqlalchemy.orm import Session
 
 from app.finance.calculations import costs, money, monthly, next_due
-from app.models import Subscription, Vendor
+from app.models import Assignment, Department, Subscription, Vendor
 
 Threshold = Literal["30", "60", "90"]
 Reason = Literal[
@@ -123,6 +123,7 @@ class Inventory(Counts):
     minimum_seats: int | None
     reduction_policy: str
     restriction: str
+    reserved: int
     eligible_seats: int
     eligible_on: date | None
     amounts: Amounts
@@ -187,7 +188,6 @@ def report(
     focus: str | None = None,
     group_by: str | None = None,
 ) -> Report:
-    from app.models import Department
 
     query = (
         select(Subscription, Vendor.name, Department.name)
@@ -241,9 +241,26 @@ def report(
         )
         .subquery()
     )
+    # Future bookings are not currently assigned but must not be sold twice.
+    from sqlalchemy import func
+
+    reservations = (
+        select(func.count())
+        .select_from(Assignment)
+        .where(
+            Assignment.organization_id == org,
+            Assignment.subscription_id == Subscription.id,
+            Assignment.assigned_on > day,
+            (Assignment.revoked_on.is_(None))
+            | (Assignment.revoked_on > Assignment.assigned_on),
+        )
+        .scalar_subquery()
+    )
+    if focus == "opportunities":
+        query = query.order_by((Subscription.reduction_policy == "RENEWAL").desc())
     query = (
         query.outerjoin(counts, counts.c.subscription_id == Subscription.id)
-        .add_columns(*list(counts.c)[1:])
+        .add_columns(*list(counts.c)[1:], reservations.label("reserved"))
         .order_by(Subscription.name, Subscription.id)
     )
     result = Report(
@@ -270,6 +287,7 @@ def report(
             },
         )
         c.finish()
+        reserved = int(record._mapping["reserved"])
         due = (
             next_due(
                 s.start_date,
@@ -300,7 +318,7 @@ def report(
             aggregate(groups.setdefault(key, Rollup(id=key, name=name)), c)
         rule = eligibility(s, due)
         eligible = (
-            max(0, s.quantity - max(c.assigned, s.minimum_seats or 1))
+            max(0, s.quantity - max(c.assigned + reserved, s.minimum_seats or 1))
             if rule == "At renewal"
             else 0
         )
@@ -337,6 +355,7 @@ def report(
                     minimum_seats=s.minimum_seats,
                     reduction_policy=s.reduction_policy,
                     restriction=rule,
+                    reserved=reserved,
                     eligible_seats=eligible,
                     eligible_on=due if eligible else None,
                     amounts=amounts(s.currency, vals),

@@ -169,9 +169,22 @@ def directory(
     status: str | None = None,
     department_id: UUID | None = None,
     key: UUID | None = None,
+    available_for: UUID | None = None,
 ) -> list[Person]:
     org = actor.organization_id
     q = select(Employee).where(Employee.organization_id == org)
+    if available_for:
+        lookup(db, actor, Subscription, available_for)
+        booked = select(Assignment.employee_id).where(
+            Assignment.organization_id == org,
+            Assignment.subscription_id == available_for,
+            (Assignment.revoked_on.is_(None)) | (Assignment.revoked_on > on),
+        )
+        q = q.where(
+            Employee.end_date.is_(None),
+            Employee.start_date <= on,
+            ~Employee.id.in_(booked),
+        )
     if key:
         q = q.where(Employee.id == key)
     if search:
@@ -223,6 +236,7 @@ def directory(
 def employees(
     db: DB,
     actor: Licences,
+    available_for: UUID | None = None,
     as_of: Day | None = None,
     search: Annotated[str | None, Query(max_length=120)] = None,
     status: Literal["ACTIVE", "ON_LEAVE", "DEPARTED"] | None = None,
@@ -239,6 +253,7 @@ def employees(
         search,
         status,
         department_id,
+        available_for=available_for,
     )
 
 
