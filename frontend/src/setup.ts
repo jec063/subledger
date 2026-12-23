@@ -1,4 +1,11 @@
-import '@testing-library/jest-dom/vitest'
-import {cleanup} from '@testing-library/react'
-import {afterEach} from 'vitest'
-afterEach(cleanup)
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach } from "vitest";
+afterEach(cleanup);
+// jsdom currently omits native modal methods. Chromium exercises the real dialog.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
