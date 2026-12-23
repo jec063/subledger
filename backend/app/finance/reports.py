@@ -155,3 +155,26 @@ def summary(db: Session, org: UUID, on: date, until: date) -> Summary:
         by_vendor=groups(vendors),
         by_department=groups(departments),
     )
+
+
+def breakdown(
+    db: Session, org: UUID, on: date, dimension: str, limit: int, offset: int
+) -> list[Group]:
+    key = "vendor" if dimension == "vendor" else "department"
+    sql = f"""SELECT currency,{key}_id AS id,coalesce({key},'Unallocated') AS name,
+        sum(annual) AS cost FROM ({SPEND}) AS buckets
+        WHERE state IN ('ACTIVE','CANCELLATION_SCHEDULED')
+        GROUP BY currency,{key}_id,{key}
+        ORDER BY currency,cost DESC,name,id LIMIT :limit OFFSET :offset"""
+    return [
+        Group(
+            currency=r.currency,
+            id=r.id,
+            name=r.name,
+            annualized_cost=money(r.cost, r.currency),
+            monthly_equivalent=monthly(r.cost, r.currency),
+        )
+        for r in db.execute(
+            text(sql), dict(org=org, on_date=on, limit=limit, offset=offset)
+        )
+    ]
