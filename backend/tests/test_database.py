@@ -49,6 +49,8 @@ def test_migration_round_trip(database: Engine) -> None:
         "organizations",
         "departments",
         "vendors",
+        "plans",
+        "subscriptions",
     }
     assert {c["name"] for c in inspector.get_check_constraints("organizations")} == {
         "organization_name_present",
@@ -60,7 +62,11 @@ def test_migration_round_trip(database: Engine) -> None:
         (fk,) = inspector.get_foreign_keys(table)
         assert fk["referred_table"] == "organizations"
         assert fk["options"]["ondelete"] == "RESTRICT"
-        (index,) = inspector.get_indexes(table)
+        (index,) = [
+            i
+            for i in inspector.get_indexes(table)
+            if not i.get("duplicates_constraint")
+        ]
         assert index["unique"] and index["column_names"][0] == "organization_id"
 
 
