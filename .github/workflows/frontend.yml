@@ -1,0 +1,38 @@
+name: Frontend
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Start clean Compose project and seed PostgreSQL
+        working-directory: .
+        run: |
+          printf 'POSTGRES_PASSWORD=%s\nVITE_REFERENCE_DATE=2027-01-01\n' "$(openssl rand -hex 24)" > .env
+          docker compose up --build --wait --wait-timeout 180
+          docker compose exec -T api python -m app.seed --reference-date 2027-01-01
+          curl -fsS http://127.0.0.1:8800/ready
+          curl -fsS http://127.0.0.1:5173/ > /dev/null
+      - run: npm run e2e
+      - if: always() && hashFiles('.env') != ''
+        working-directory: .
+        run: docker compose down -v
