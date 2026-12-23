@@ -109,6 +109,8 @@ class Group(Total):
 
 
 class Renewal(BaseModel):
+    vendor_id: UUID
+    billing_frequency: Frequency
     subscription_id: UUID
     name: str
     renewal_date: date

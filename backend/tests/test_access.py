@@ -320,3 +320,30 @@ def test_parallel_transfers(separate_database: Engine) -> None:
             assert len(c.get(A + "/audit-events").json()) == 1
     finally:
         app.dependency_overrides.clear()
+
+
+def test_only_own_active_roles(login: LOGIN) -> None:
+    c = login("member")
+    rows = c.get("/api/v1/me/memberships").json()
+    assert {r["role"] for r in rows} == {"MEMBER", "VIEWER"}
+    assert all(set(r) == {"role", "organization_id"} for r in rows)
+    assert c.get("/api/v1/me/memberships?limit=1&offset=1").json() == rows[1:]
+    assert login("guest").get("/api/v1/me/memberships").json() == []
+    owner = login("owner")
+    assert owner.get(A + "/members").json()[0]["display_name"]
+    owner.delete(A + "/members/" + member_id(owner, "MEMBER"))
+    assert [
+        r["role"] for r in login("member").get("/api/v1/me/memberships").json()
+    ] == ["VIEWER"]
+
+
+def test_renewal_context(login: LOGIN, db: Session) -> None:
+    from datetime import date
+
+    seed(db, reference=date(2027, 1, 1))
+    db.commit()
+    c = login("owner")
+    row = c.get(A + "/renewals?as_of=2027-01-01").json()[0]
+    contract = c.get(A + "/subscriptions/" + row["subscription_id"]).json()
+    for key in ("vendor_id", "billing_frequency"):
+        assert row[key] == contract[key]

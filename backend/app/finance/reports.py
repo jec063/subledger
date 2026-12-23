@@ -16,7 +16,7 @@ from app.finance.schemas import Group, Projection, Renewal, Summary, Total
 # from the original anchor is a positive multiple of the contract interval.
 OCCURRENCES = """
 WITH candidates AS (
- SELECT s.id, s.name, s.currency, s.unit_price*s.quantity AS charge,
+ SELECT s.id, s.name, s.vendor_id, s.billing_frequency, s.currency, s.unit_price*s.quantity AS charge,
         s.start_date,s.end_date,s.cancellation_effective_date,
         CASE s.billing_frequency WHEN 'MONTHLY' THEN 1 WHEN 'QUARTERLY' THEN 3
              WHEN 'SEMIANNUAL' THEN 6 ELSE 12 END AS step,
@@ -61,6 +61,8 @@ def occurrences(
     return [
         Renewal(
             subscription_id=r.id,
+            vendor_id=r.vendor_id,
+            billing_frequency=r.billing_frequency,
             name=r.name,
             currency=r.currency,
             renewal_date=r.due,
