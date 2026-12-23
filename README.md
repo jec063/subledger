@@ -1,6 +1,8 @@
 # SubLedger
 
-SubLedger is a portfolio project for finance, IT and operations teams managing software subscriptions. Milestone 2 provides a multi-tenant directory with passwordless local authentication, organization roles, invitations and audit history. Billing, renewals, a React client and cloud deployment are future work.
+SubLedger helps finance and IT teams track software contracts, purchased seats, normalized costs and upcoming renewals across organizations. Milestone 3 provides a FastAPI backend with local passwordless sessions, membership permissions and transactional audit history. All demonstration prices are fictional.
+
+[Financial rules and API examples](docs/financial-model.md) · [Three demo dashboards](docs/demo-dashboard.md) · [Architecture](docs/architecture.md)
 
 **Local development only.** Use synthetic data, keep the loopback binding and never forward this service publicly. Anyone with Docker or database access is a trusted identity operator.
 
@@ -13,13 +15,17 @@ git clone https://github.com/jec063/subledger.git
 cd subledger
 printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env
 docker compose up --build --wait
-docker compose exec api python -m app.seed
+docker compose exec api python -m app.seed --reference-date 2027-01-01
 curl -fsS http://127.0.0.1:8800/ready
 ```
 
 **Existing checkout** — keep your original .env and volume. The API runs Alembic automatically. Existing organizations remain inaccessible. Only for the three original synthetic UUIDs and slugs, run `docker compose exec api python -m app.seed --claim-demo` after verifying those records. See [legacy ownership](docs/architecture.md#legacy-ownership) for the separate operator workflow.
 
 PostgreSQL 17 runs on the internal Compose network. The non-root API listens on host loopback port 8800. Rebuild after edits. Use `docker compose down` to stop and retain data. Never commit .env.
+
+### Subscription demo
+
+For existing milestone 2 synthetic memberships, run `docker compose exec api python -m app.seed --reference-date 2027-01-01` after upgrading. For new relative schedules choose today's local date on a fresh database. Omit the flag to seed the directory alone. Repeating the command skips existing contracts, even with a different reference. To try another anchor use an isolated Compose project and fresh volume, stopping the previous stack first to free port 8800. Keep existing volumes intact.
 
 ## Sign in and switch tenants
 
@@ -52,6 +58,8 @@ orgs=$(api "$base/organizations")
 echo "$orgs" | jq
 harbour="$base/organizations/$(echo "$orgs" | jq -r '.[]|select(.slug=="harbour-analytics").id')"
 southern="$base/organizations/$(echo "$orgs" | jq -r '.[]|select(.slug=="southern-cross-design").id')"
+api "$harbour/analytics/summary?as_of=2027-01-01&days=30" | jq
+api "$harbour/renewals?as_of=2027-01-01&days=7" | jq
 api --json '{"name":"Example Draw"}' "$harbour/vendors"   # 201 on first run
 api --json '{"name":"Example Draw"}' "$southern/vendors"  # 403
 api -X POST "$base/auth/logout"
@@ -90,6 +98,16 @@ All paths below start with /api/v1 except public GET /health and GET /ready. O m
 | T/invitations | GET, POST | Outstanding invitations or invite by email |
 | T/invitations/{invite_id} | DELETE | Revoke |
 | T/transfer-ownership | POST | Body contains membership_id |
+| T/plans | GET, POST | List plans or create a default price |
+| T/plans/{plan_id} | GET, PATCH | Read, reprice or deactivate a plan |
+| T/subscriptions | GET, POST | Filter contracts or purchase against a plan |
+| T/subscriptions/{subscription_id} | GET, PATCH | Read or change contracted terms |
+| T/subscriptions/{subscription_id}/cancel | POST | Cancel today or on a future date |
+| T/subscriptions/{subscription_id}/resume | POST | Withdraw pending cancellation |
+| T/analytics/summary | GET | Portfolio snapshot and renewal totals |
+| T/analytics/spend-by-vendor | GET | Vendor and currency breakdown |
+| T/analytics/spend-by-department | GET | Includes unallocated spend |
+| T/renewals | GET | Calendar of projected charges |
 | T/audit-events | GET | Optional action and resource_type filters |
 
 Lists return arrays with limit (1–100, default 25) and offset (default 0). Lookup and scope checks precede pagination. Invalid or expired credentials give 401, denied actions 403, missing or inaccessible resources 404, duplicates or ineligible transfers 409, invalid inputs 422 and database connection failures 503.

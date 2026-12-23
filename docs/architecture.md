@@ -110,6 +110,8 @@ References include [Python secrets](https://docs.python.org/3/library/secrets.ht
 | Change roles between MEMBER and VIEWER or remove either | Yes | Yes | — | — |
 | Grant, invite, revoke, change or remove ADMIN | Yes | — | — | — |
 | Read audit history | Yes | Yes | — | — |
+| Read plans, contracts, projections and spending | Yes | Yes | Yes | Yes |
+| Create and change plans, contracts and cancellations | Yes | Yes | — | — |
 | Transfer ownership | Yes | — | — | — |
 | Directly assign or remove OWNER | — | — | — | — |
 
@@ -139,24 +141,31 @@ The command locks the row and refuses any existing membership. Downgrading to th
 
 No public deployment. Trusted operators can impersonate local users. Production requires an identity provider, TLS, throttling, recovery, account lifecycle controls, least-privilege database credentials and an audit retention policy. Account disablement blocks access but does not permanently revoke stored sessions on reactivation. Resolve ownership before disabling an owner. Tenant writes serialize on a single row. Measure contention before changing locking. Tests use real code exchange and bearer validation, overriding only database sessions. A separate concurrent test uses independent connections and commits.
 
-## Proposed extensions only
-
-Organizations, departments and vendors anchor the proposed financial and employee tables.
+## Financial schema
 
 ```mermaid
 erDiagram
-  organizations ||--o{ employees : employs
-  departments |o--o{ employees : groups
-  vendors ||--o{ subscription_plans : offers
-  subscription_plans ||--o{ subscriptions : prices
-  organizations ||--o{ subscriptions : buys
-  subscriptions ||--o{ licence_assignments : allocates
-  employees ||--o{ licence_assignments : receives
-  subscriptions ||--o{ invoices : incurs
-  subscriptions ||--o{ renewal_events : schedules
-  licence_assignments ||--o{ usage_records : generates
-  organizations ||--o{ integration_connections : authorizes
-  integration_connections ||--o{ usage_records : imports
+  organizations ||--o{ memberships : authorizes
+  users ||--o{ memberships : holds
+  users ||--o{ credentials : authenticates
+  organizations ||--o{ invitations : sends
+  organizations ||--o{ vendors : tracks
+  organizations ||--o{ departments : contains
+  organizations ||--o{ plans : catalogs
+  vendors ||--o{ plans : offers
+  plans ||--o{ subscriptions : originates
+  organizations ||--o{ subscriptions : owns
+  departments |o--o{ subscriptions : allocated
+  organizations ||--o{ audit_events : records
+  users ||--o{ audit_events : acts
 ```
 
-Keep login identities independent of employees so former staff and unregistered licence holders can be reconciled. Make membership unique per user and organization. Carry organization_id on tenant-owned rows and use composite foreign keys to matching unique (organization_id, id) pairs to prevent cross-tenant joins on writes. Keep historical plan prices and invoice currencies. Use exact NUMERIC values or integer minor units with currency-specific scales, never binary floats. Track dated assignments, employment status and renewal events. Store integration secret references separately from usage and append-only audit records.
+Revision 7f8f028843a6 adds plans and subscriptions plus nullable JSONB changes on audit_events. Composite keys require the plan's vendor and the contract's optional department to be in the same organization. A triple foreign key binds organization, vendor and plan. A plan name is unique within a tenant and vendor ignoring case. Every list query starts from a tenant predicate. Tenant-leading indexes cover plan lookup, vendor and department, anchor and name ordering. There is no cross-tenant warehouse or aggregate cache.
+
+The finance permission is a deliberate product choice for OWNER and ADMIN. MEMBER retains directory vendor editing but cannot change financial terms. All active roles can inspect costs. Disabling an account or membership blocks subsequent requests. One event per write captures the actor and changed terms as before/after strings. Audit visibility remains restricted. A scheduled cancellation is recorded at request time. The state changes by calendar without a second synthetic event. Derived future renewals require no job or event table.
+
+The migration adds no contracts to existing installations. Downgrading to 04695250b351 removes all contracts, plans and financial change detail, retaining base audit rows. Use only disposable databases for downgrade verification. See [financial rules](financial-model.md).
+
+## Future scope
+
+Keep employee identities independent of login accounts. Licence assignments, actual usage, invoice records, FX and realized savings require separate data sources and business rules.
