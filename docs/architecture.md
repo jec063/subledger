@@ -113,6 +113,9 @@ References include [Python secrets](https://docs.python.org/3/library/secrets.ht
 | Read plans, contracts, projections and spending | Yes | Yes | Yes | Yes |
 | Create and change plans, contracts and cancellations | Yes | Yes | — | — |
 | Transfer ownership | Yes | — | — | — |
+| Aggregate licence utilization and opportunities | Yes | Yes | Yes | Yes |
+| Employees, assignments, offboarding and usage evidence | Yes | Yes | — | — |
+| Change seat terms or preview reductions | Yes | Yes | — | — |
 | Directly assign or remove OWNER | — | — | — | — |
 
 Unknown actions are denied. The same user can edit Harbour vendors and only read Southern Cross vendors because roles live on unique organization/user pairs. Removal deactivates that pair, so even a live session loses access. A new accepted invitation can reactivate it.
@@ -156,6 +159,13 @@ erDiagram
   plans ||--o{ subscriptions : originates
   organizations ||--o{ subscriptions : owns
   departments |o--o{ subscriptions : allocated
+  organizations ||--o{ employees : employs
+  departments |o--o{ employees : groups
+  subscriptions ||--o{ assignments : provides
+  employees ||--o{ assignments : receives
+  assignments ||--o{ usage_observations : documents
+  users |o--o{ assignments : administers
+  users |o--o{ usage_observations : records
   organizations ||--o{ audit_events : records
   users ||--o{ audit_events : acts
 ```
@@ -169,3 +179,8 @@ The migration adds no contracts to existing installations. Downgrading to 046952
 ## Future scope
 
 Keep employee identities independent of login accounts. Licence assignments, actual usage, invoice records, FX and realized savings require separate data sources and business rules.
+
+
+## Licence inventory
+
+Revision f0e74d66b857 follows 7f8f028843a6. The three new tables use tenant-scoped composite foreign keys. Subscription terms add nullable minimum_seats and reduction_policy with an UNKNOWN default. Upgrade creates no employees, assignments or evidence. Downgrade removes those tables and terms, leaving the shared btree_gist extension installed. See [licence management](licence-management.md) for write serialization, evidence rules, calculations and the integration boundary.

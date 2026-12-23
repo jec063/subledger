@@ -1,8 +1,12 @@
 # SubLedger
 
-SubLedger helps finance and IT teams track software contracts, purchased seats, normalized costs and upcoming renewals across organizations. The React dashboard connects to FastAPI and PostgreSQL with local passwordless sessions, membership permissions and transactional audit history. All demonstration prices are fictional.
+SubLedger helps finance and IT teams track software contracts, purchased seats, normalized costs, upcoming renewals and licence allocation across organizations. The React dashboard connects to FastAPI and PostgreSQL with local passwordless sessions, membership permissions and transactional audit history. All demonstration prices are fictional.
 
-![Harbour Analytics in the SubLedger dashboard](docs/screenshots/overview.png)
+![Harbour Analytics seat inventory](docs/screenshots/licences.png)
+
+**[Licence management and optimization](docs/licence-management.md)** · [Optimization screenshot](docs/screenshots/optimization.png)
+
+The 1 January 2027 Harbour demo has 57 assignments across 70 purchased seats. It shows why A$163.29 of monthly open capacity supports only A$114.98 in estimated monthly reductions. Each estimate requires documented renewal terms. Employees are distinct from SubLedger users. All usage observations in the demo are synthetic.
 
 [Frontend guide and interview notes](docs/frontend.md) · [Financial rules and API examples](docs/financial-model.md) · [Three demo dashboards](docs/demo-dashboard.md) · [Architecture](docs/architecture.md)
 
@@ -33,6 +37,12 @@ PostgreSQL 17 runs on the internal Compose network. The non-root API listens on 
 ### Subscription demo
 
 For existing milestone 2 synthetic memberships, run `docker compose exec api python -m app.seed --reference-date 2027-01-01` after upgrading. For new relative schedules choose today's local date on a fresh database. Omit the flag to seed the directory alone. Repeating the command skips existing contracts, even with a different reference. To try another anchor use an isolated Compose project and fresh volume, stopping the previous stack first to free port 8800. Keep existing volumes intact.
+
+## Explore licences
+
+Sign in as admin@example.com, select **Licences**, open Slack and review its assigned employees. Under **Optimization**, choose the Slack scenario and move the slider from 18 to 19. This changes only the preview. The **Employees** page supports editing and offboarding. Revocations affect internal records only.
+
+On an existing Milestone 4 checkout, rebuild with Compose, run the reference seed once and set the optional reference date in .env. The migration requires PostgreSQL btree_gist, included in the standard PostgreSQL image. Existing contracts retain unknown eligibility until an administrator verifies their seat terms. Use a fresh volume for the exact examples. Never remove a volume containing valuable records.
 
 ## Sign in and switch tenants
 
@@ -118,7 +128,7 @@ All paths below start with /api/v1 except public GET /health and GET /ready. O m
 | T/renewals | GET | Calendar of projected charges |
 | T/audit-events | GET | Optional action and resource_type filters |
 
-Lists return arrays with limit (1–100, default 25) and offset (default 0). Lookup and scope checks precede pagination. Invalid or expired credentials give 401, denied actions 403, missing or inaccessible resources 404, duplicates or ineligible transfers 409, invalid inputs 422 and database connection failures 503.
+See [employee, allocation, observation and scenario endpoints](docs/licence-management.md#api) for additional operations and the paged analytics envelope. Directory lists return arrays with limit (1–100, default 25) and offset (default 0). Lookup and scope checks precede pagination. Invalid or expired credentials give 401, denied actions 403, missing or inaccessible resources 404, duplicates or ineligible transfers 409, invalid inputs 422 and database connection failures 503.
 
 ## Verify
 
