@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from alembic import command
+from app.auth import issue
 from app.models import Department, Membership, Organization, User, Vendor
 from app.operator import bootstrap
 from app.seed import seed
@@ -164,3 +165,49 @@ def test_bootstrap_legacy(database: Engine) -> None:
     finally:
         with database.begin() as conn:
             conn.execute(delete(Organization).where(Organization.id == oid))
+
+
+def test_prompt_two_upgrade(database: Engine) -> None:
+    config = Config("alembic.ini")
+    command.downgrade(config, "04695250b351")
+    with Session(database) as unit, unit.begin():
+        seed(unit)
+        user = unit.scalars(select(User)).first()
+        org = unit.scalars(select(Organization)).first()
+        assert user and org
+        issue(unit, user, login=True)
+        unit.execute(
+            text("""INSERT INTO audit_events(organization_id,actor_user_id,resource_type,resource_id,action)
+        VALUES(:org,:actor,'organization',:org,'organization.updated')"""),
+            {"org": org.id, "actor": user.id},
+        )
+
+    def snapshot() -> list[list[tuple[object, ...]]]:
+        with database.connect() as conn:
+            return [
+                [
+                    tuple(row)
+                    for row in conn.exec_driver_sql(f"SELECT * FROM {name} ORDER BY 1")
+                ]
+                for name in (
+                    "organizations",
+                    "users",
+                    "credentials",
+                    "memberships",
+                    "departments",
+                    "vendors",
+                    "audit_events",
+                )
+            ]
+
+    try:
+        before = snapshot()
+        command.upgrade(config, "head")
+        after = snapshot()
+        assert before[:-1] == after[:-1]
+        assert before[-1] == [r[:-1] for r in after[-1]]
+        command.downgrade(config, "04695250b351")
+        assert snapshot() == before
+    finally:
+        command.downgrade(config, "base")
+        command.upgrade(config, "head")
