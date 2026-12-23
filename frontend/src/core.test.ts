@@ -51,3 +51,13 @@ it("reports field validation without exposing server failures", () => {
     expect(new ApiError(code, "private").message).not.toContain("private");
   expect(new ApiError(409, "Already pending").message).toBe("Already pending");
 });
+
+import { pct } from "./Licences";
+it("distinguishes undefined allocation from a measured zero and keeps tenths", () => {
+  expect([null, "0.0", "80.0", "87.5"].map(pct)).toEqual([
+    "—",
+    "0%",
+    "80%",
+    "87.5%",
+  ]);
+});

@@ -40,6 +40,11 @@ def measure() -> None:
                 dict(org=ORG),
             )
             db.commit()
+            db.execute(
+                text(
+                    "ANALYZE employees, assignments, usage_observations, subscriptions"
+                )
+            )
             app.dependency_overrides[session] = lambda: db
             try:
                 login(db, http)
