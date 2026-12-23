@@ -12,8 +12,17 @@ from app.models import AuditEvent, Membership, Organization
 PERMISSIONS = {
     "VIEWER": {"read"},
     "MEMBER": {"read", "vendor"},
-    "ADMIN": {"read", "vendor", "department", "settings", "members", "audit"},
+    "ADMIN": {
+        "finance",
+        "read",
+        "vendor",
+        "department",
+        "settings",
+        "members",
+        "audit",
+    },
     "OWNER": {
+        "finance",
         "read",
         "vendor",
         "department",
@@ -64,6 +73,7 @@ def authorize(permission: str) -> Callable[..., Membership]:
 
 
 Read = Annotated[Membership, Depends(authorize("read"))]
+Finance = Annotated[Membership, Depends(authorize("finance"))]
 Settings = Annotated[Membership, Depends(authorize("settings"))]
 Departments = Annotated[Membership, Depends(authorize("department"))]
 Vendors = Annotated[Membership, Depends(authorize("vendor"))]
