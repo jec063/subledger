@@ -1310,3 +1310,536 @@ header form.inline {
 header form input {
   max-width: 180px;
 }
+/* Seat allocation and employee directory */
+.sidebar nav a {
+  min-height: 36px;
+  padding-block: 8px;
+}
+.sidebar nav small {
+  margin-top: 18px;
+}
+.sidebar .org-picker {
+  margin-top: 23px;
+}
+.snapshot,
+.switchline,
+.signals,
+.capacity5,
+.seatmeter,
+.inventory span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.snapshot,
+.switchline,
+.signals,
+.capacity5 {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.snapshot {
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  border-left: 4px solid var(--violet);
+}
+.snapshot:hover {
+  border-color: #8279ed;
+}
+.snapshot small,
+.valuation strong,
+.opportunity small {
+  display: block;
+}
+.snapshot .seatmeter {
+  width: 18%;
+}
+.seatmeter {
+  min-width: 106px;
+  font-size: 12px;
+}
+.seatmeter > div {
+  flex: 1;
+  border-radius: 5px;
+  background: #e9eaf5;
+  height: 7px;
+  min-width: 50px;
+}
+.seatmeter i {
+  display: block;
+  background: #6156dd;
+  height: 100%;
+  border-radius: inherit;
+}
+.seatmeter strong {
+  min-width: 44px;
+  text-align: right;
+}
+.switchline {
+  margin-bottom: 18px;
+}
+.switchline a {
+  padding: 6px 13px;
+  display: inline-block;
+  font-size: 13px;
+  color: #4d5870;
+  font-weight: 550;
+}
+.switchline [aria-current] {
+  color: #483ac7;
+  background: white;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px #12143617;
+}
+.inventory,
+.valuation {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.inventory {
+  padding: 23px 0;
+}
+.inventory > div {
+  padding: 0 22px;
+  border-right: 1px solid var(--border);
+}
+.inventory > div:last-child {
+  border: none;
+}
+.inventory span {
+  font-size: 13px;
+  color: #536078;
+  gap: 7px;
+}
+.inventory svg {
+  color: var(--violet);
+}
+.inventory strong,
+.valuation strong {
+  display: block;
+  font-weight: 650;
+  font-size: 28px;
+  letter-spacing: -0.9px;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+.inventory > div:nth-child(3) strong {
+  color: #5347ca;
+}
+.signals,
+.note5 {
+  font-size: 12px;
+  color: #536078;
+  margin: 17px 3px;
+}
+.signals {
+  justify-content: flex-start;
+  gap: 11px 22px;
+}
+.signals b {
+  color: #192339;
+  font-weight: 600;
+}
+.dot5 {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0d9885;
+  margin-right: 6px;
+}
+.d1 {
+  background: #ec9c31;
+}
+.d2 {
+  background: #da597a;
+}
+.d3 {
+  background: #8491a6;
+}
+.d4 {
+  background: #b175c5;
+}
+.d5 {
+  background: #488bdd;
+}
+.valuation {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.valuation > div {
+  padding: 21px;
+}
+.valuation strong small {
+  font-size: 13px;
+  letter-spacing: 0;
+  font-weight: 450;
+}
+.valuation p {
+  font-weight: 530;
+  margin-bottom: 12px;
+}
+.valuation > div:last-child {
+  background: #efedff;
+  border-color: #dcd8ff;
+}
+.valuation > div:last-child strong {
+  color: #4338bb;
+}
+.opportunity {
+  padding: 20px 22px;
+  display: grid;
+  grid-template-columns: 1.1fr 1.6fr 0.85fr 100px;
+  gap: 10px 16px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.opportunity > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.opportunity p,
+.opportunity small {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.opportunity details {
+  grid-column: 1/-1;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.opportunity summary {
+  color: var(--violet);
+  width: fit-content;
+  font-size: 12px;
+  font-weight: 550;
+}
+.value5 {
+  text-align: right;
+}
+.capacity5 {
+  background: #f2f1ff;
+  padding: 15px;
+  border-radius: 9px;
+  margin: 14px 0;
+}
+.capacity5 .seatmeter {
+  flex: 1;
+}
+.slider {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+  font-weight: 550;
+}
+input[type="range"] {
+  accent-color: var(--violet);
+  width: 100%;
+}
+.estimate {
+  grid-template-columns: 1fr;
+  margin-bottom: 12px;
+}
+.explain {
+  margin: -12px 0 16px;
+  font-size: 13px;
+}
+.roster .vendorIcon {
+  border-radius: 50%;
+  background: #ebe9ff !important;
+  color: #4b41ad;
+}
+.roster tr:nth-child(3n + 2) .vendorIcon {
+  background: #e0f4f1 !important;
+  color: #116e65;
+}
+.roster tr:nth-child(3n) .vendorIcon {
+  background: #e6efff !important;
+  color: #33569b;
+}
+.DEPARTED,
+.DEPARTED_EMPLOYEE {
+  background: #ffebee;
+  color: #ad2444;
+}
+.ON_LEAVE,
+.INACTIVE_CANDIDATE {
+  background: #fff2d7;
+  color: #905706;
+}
+.RECENTLY_ACTIVE {
+  background: #def8ee;
+  color: #07644c;
+}
+.lictable td,
+.lictable th {
+  padding-inline: 12px;
+}
+dialog select,
+dialog form,
+dialog label,
+dialog input {
+  min-width: 0;
+  max-width: 100%;
+}
+dialog .inline {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.plan .text,
+.plan strong {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1200px) {
+  .inventory > div {
+    padding: 0 12px;
+  }
+  .opportunity {
+    grid-template-columns: 1fr 1.2fr 1fr 90px;
+    gap: 10px;
+  }
+  .valuation > div {
+    padding: 14px;
+  }
+  .valuation strong {
+    font-size: 22px;
+  }
+  .inventory span {
+    font-size: 12px;
+  }
+  .snapshot .seatmeter {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .lictable,
+  .lictable tbody,
+  .roster,
+  .roster tbody {
+    display: block;
+  }
+  :is(.lictable, .roster) thead {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+  }
+  :is(.lictable, .roster) tr {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px 12px;
+    align-items: center;
+    border-top: 1px solid var(--border);
+  }
+  :is(.lictable, .roster) td {
+    white-space: normal;
+    border: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .lictable td:nth-child(8),
+  .roster td:nth-child(3) {
+    grid-area: 1/2;
+    text-align: right;
+  }
+  .lictable td:nth-child(4) {
+    grid-area: 2/1/3/3;
+  }
+  .lictable td:nth-child(2):after {
+    content: " assigned";
+  }
+  .lictable td:nth-child(3):after {
+    content: " open";
+  }
+  .lictable td:nth-child(3) {
+    text-align: right;
+  }
+  .lictable td:nth-child(5):before {
+    content: "Evidence  ";
+  }
+  .lictable td:nth-child(6):after {
+    content: " / mo open";
+  }
+  .lictable td:nth-child(7):before {
+    content: "Renewal · ";
+  }
+  .roster td:nth-child(4):after {
+    content: " licences";
+  }
+  .roster td:nth-child(4) {
+    text-align: right;
+  }
+  .roster .num {
+    text-align: left;
+  }
+  .roster .num div:after {
+    content: " / mo";
+  }
+  .roster td:last-child {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .inventory {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 15px;
+    padding: 15px 0;
+  }
+  .inventory > div {
+    grid-column: span 2;
+    padding-inline: 10px;
+  }
+  .inventory > div:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .inventory svg {
+    display: none;
+  }
+  .inventory strong {
+    font-size: 21px;
+    margin-top: 5px;
+  }
+  .inventory span {
+    font-size: 11px;
+  }
+  .signals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .valuation,
+  .opportunity {
+    grid-template-columns: 1fr;
+  }
+  .valuation {
+    gap: 9px;
+  }
+  .valuation > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3px 6px;
+  }
+  .valuation strong {
+    font-size: 18px;
+    text-align: right;
+    margin: 0;
+  }
+  .valuation p {
+    font-size: 12px;
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+    margin: 0;
+  }
+  .valuation small {
+    font-size: 11px;
+  }
+  .opportunity {
+    padding: 16px;
+    gap: 13px;
+  }
+  .value5 {
+    text-align: left;
+    background: #f7f8fc;
+    padding: 8px;
+    border-radius: 8px;
+  }
+  .snapshot {
+    padding: 15px;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .snapshot .inline:first-child {
+    width: 100%;
+  }
+  .lictable .entity > span:last-child,
+  .roster .entity > span:last-child {
+    min-width: 0;
+  }
+}
+.segments5 {
+  width: 100%;
+  max-width: 250px;
+  height: 6px;
+  border-radius: 3px;
+  background: #d6dce7;
+  display: flex;
+  overflow: hidden;
+  margin: 9px 0;
+}
+.segments5 i:first-child {
+  background: #0d9885;
+}
+.segments5 i:last-child {
+  background: #ec9c31;
+}
+.oppkey {
+  display: flex;
+  gap: 18px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 12px 3px;
+}
+.oppkey .d3 {
+  background: #d6dce7;
+}
+.value5.eligible5 strong {
+  color: #4738c1;
+}
+button.outline5 {
+  color: #4338bb;
+  border-color: #cfcaf5;
+  background: #f6f5ff;
+}
+button.outline5:hover {
+  background: #edeaff;
+}
+.opportunity {
+  gap: 5px 20px;
+  padding-block: 17px;
+}
+.opportunity .reason5 {
+  margin-top: 9px;
+}
+@media (max-width: 720px) {
+  .opportunity {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 6px;
+  }
+  .opportunity > div:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .opportunity > div:nth-child(3) {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .opportunity > div:nth-child(3) small {
+    margin: 0;
+  }
+  .opportunity > :nth-child(4) {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .segments5 {
+    max-width: none;
+  }
+  .opportunity .entity > span:last-child {
+    min-width: 0;
+  }
+  .oppkey {
+    gap: 12px;
+    font-size: 11px;
+  }
+}

@@ -16,6 +16,9 @@ import {
 } from "@tanstack/react-query";
 import {
   Activity,
+  Contact,
+  Armchair,
+  ChartPie,
   ArrowRight,
   Building2,
   CalendarDays,
@@ -46,6 +49,8 @@ import { Brand, Load, Empty, ErrorText } from "./ui";
 import { initials, label, today } from "./format";
 import { Overview, Renewals } from "./Reports";
 import { Subscriptions, Details } from "./Subscriptions";
+import { Employees, PersonDetail } from "./Employees";
+import { Licences, InventoryDetail } from "./Licences";
 import { Directory, Settings, Team, History } from "./Management";
 
 export function SignIn({
@@ -273,9 +278,12 @@ function Identity() {
 const nav = [
   ["/", "Overview", LayoutDashboard],
   ["/subscriptions", "Subscriptions", Layers3],
+  ["/licences", "Licences", Armchair],
+  ["/optimization", "Optimization", ChartPie],
   ["/renewals", "Renewals", CalendarDays],
   ["/vendors", "Vendors", Building2],
   ["/departments", "Departments", Network],
+  ["/employees", "Employees", Contact],
   ["/team", "Team", Users],
   ["/activity", "Activity", Activity],
   ["/settings", "Settings", Settings2],
@@ -372,9 +380,9 @@ function Shell({
         )}
       </div>
       <nav>
-        {nav.slice(0, admin ? 8 : 5).map(([to, title, Icon], i) => (
+        {nav.slice(0, admin ? nav.length : 7).map(([to, title, Icon], i) => (
           <div key={to}>
-            {(i === 0 || i === 5) && (
+            {(i === 0 || i === 7) && (
               <small>{i ? "Administration" : "Workspace"}</small>
             )}
             <NavLink
@@ -443,11 +451,16 @@ function Shell({
             <Route path="/" element={<Overview />} />
             <Route path="/subscriptions" element={<Subscriptions />} />
             <Route path="/subscriptions/:id" element={<Details />} />
+            <Route path="/licences" element={<Licences />} />
+            <Route path="/licences/:id" element={<InventoryDetail />} />
+            <Route path="/optimization" element={<Licences opt />} />
             <Route path="/renewals" element={<Renewals />} />
             <Route path="/vendors" element={<Directory vendor />} />
             <Route path="/departments" element={<Directory vendor={false} />} />
             {admin && (
               <>
+                <Route path="/employees" element={<Employees />} />
+                <Route path="/employees/:id" element={<PersonDetail />} />
                 <Route path="/team" element={<Team />} />
                 <Route path="/activity" element={<History />} />
                 <Route path="/settings" element={<Settings />} />

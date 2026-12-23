@@ -1,3 +1,4 @@
+import { Snapshot } from "./Licences";
 import { lazy, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -103,6 +104,7 @@ export function Overview() {
               No active contracts in {code}. Choose another currency.
             </Empty>
           )}
+          <Snapshot />
           <Preview />
         </>
       )}
