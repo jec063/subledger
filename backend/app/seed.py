@@ -1,6 +1,7 @@
 """Insert synthetic Australian demo directories without modifying existing rows."""
 
 import argparse
+from datetime import date
 from uuid import NAMESPACE_URL, uuid5
 
 from sqlalchemy import select
@@ -8,6 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.db.session import engine
+from app.finance.demo import portfolio
 from app.models import Department, Membership, Organization, User, Vendor
 
 ORGS = {
@@ -44,7 +46,9 @@ ROLES = [
 ]
 
 
-def seed(db: Session, *, claim_demo: bool = False) -> None:
+def seed(
+    db: Session, *, claim_demo: bool = False, reference: date | None = None
+) -> None:
     ids = {}
     for key in ("owner", "admin", "member", "viewer", "guest"):
         uid = uuid5(NAMESPACE_URL, "https://subledger.example/accounts/" + key)
@@ -68,6 +72,11 @@ def seed(db: Session, *, claim_demo: bool = False) -> None:
         )
         org = db.get(Organization, oid, with_for_update=True)
         if not org or org.slug != slug:
+            continue
+        if reference and db.scalar(
+            select(Membership.id).where(Membership.organization_id == oid)
+        ):
+            portfolio(db, oid, reference, list(ORGS).index(name))
             continue
         if not created and not claim_demo:
             continue
@@ -97,6 +106,9 @@ def seed(db: Session, *, claim_demo: bool = False) -> None:
                 .on_conflict_do_nothing()
             )
 
+        if reference:
+            portfolio(db, oid, reference, list(ORGS).index(name))
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -105,7 +117,12 @@ if __name__ == "__main__":
         action="store_true",
         help="Assign roles to unclaimed Prompt 1 synthetic IDs",
     )
+    parser.add_argument(
+        "--reference-date",
+        type=date.fromisoformat,
+        help="Insert synthetic contracts anchored to YYYY-MM-DD",
+    )
     args = parser.parse_args()
     with Session(engine) as db, db.begin():
-        seed(db, claim_demo=args.claim_demo)
+        seed(db, claim_demo=args.claim_demo, reference=args.reference_date)
     print("Synthetic demonstration seed complete.")
