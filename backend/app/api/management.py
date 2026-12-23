@@ -78,21 +78,29 @@ def manageable(actor: Membership, role: str) -> None:
         require(actor.role, "admin")
 
 
-@router.get(ORG + "/members", response_model=list[MemberOut])
+class TeamMember(MemberOut):
+    display_name: str
+
+
+@router.get(ORG + "/members")
 def members(
     db: DB, actor: Manager, limit: Limit = 25, offset: Offset = 0
-) -> list[Membership]:
-    return list(
-        db.scalars(
-            select(Membership)
-            .where(
-                Membership.organization_id == actor.organization_id, Membership.active
-            )
-            .order_by(Membership.created_at, Membership.id)
-            .limit(limit)
-            .offset(offset)
-        )
+) -> list[TeamMember]:
+    query = (
+        select(Membership, User.display_name)
+        .join(User)
+        .where(Membership.organization_id == actor.organization_id, Membership.active)
+        .order_by(Membership.created_at, Membership.id)
+        .limit(limit)
+        .offset(offset)
     )
+    return [
+        TeamMember(
+            **MemberOut.model_validate(row, from_attributes=True).model_dump(),
+            display_name=name,
+        )
+        for row, name in db.execute(query)
+    ]
 
 
 @router.get(ORG + "/members/{member_id}", response_model=MemberOut)
@@ -319,6 +327,26 @@ def events(
     return list(
         db.scalars(
             query.order_by(AuditEvent.created_at.desc(), AuditEvent.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+    )
+
+
+class OwnRole(BaseModel):
+    organization_id: UUID
+    role: Literal["OWNER", "ADMIN", "MEMBER", "VIEWER"]
+
+
+@router.get("/me/memberships", response_model=list[OwnRole])
+def own_memberships(
+    db: DB, actor: Actor, limit: Limit = 25, offset: Offset = 0
+) -> list[Membership]:
+    return list(
+        db.scalars(
+            select(Membership)
+            .where(Membership.user_id == actor.id, Membership.active)
+            .order_by(Membership.organization_id)
             .limit(limit)
             .offset(offset)
         )
