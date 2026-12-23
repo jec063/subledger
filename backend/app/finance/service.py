@@ -70,6 +70,8 @@ def fields(row: Plan | Subscription) -> dict[str, str | None]:
             "plan_id",
             "department_id",
             "quantity",
+            "minimum_seats",
+            "reduction_policy",
             "start_date",
             "unit_price",
             "end_date",

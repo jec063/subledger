@@ -3,7 +3,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 
 from app.access import Finance, Read, missing
 from app.api.routes import Limit, Offset
@@ -22,7 +22,7 @@ from app.finance.service import (
     today,
     validate,
 )
-from app.models import Plan, Subscription, Vendor
+from app.models import Assignment, Plan, Subscription, Vendor
 from app.schemas import Currency
 
 router = APIRouter(
@@ -164,6 +164,26 @@ def edit_subscription(
     on = today(db, actor)
     if row.cancellation_effective_date or state(row, on) == "EXPIRED":
         raise HTTPException(409, "Contract is closed or pending cancellation")
+    if body.quantity is not None and body.quantity < row.quantity:
+        booked = (
+            db.scalar(
+                select(func.count())
+                .select_from(Assignment)
+                .where(
+                    Assignment.organization_id == actor.organization_id,
+                    Assignment.subscription_id == row.id,
+                    (Assignment.revoked_on.is_(None)) | (Assignment.revoked_on > on),
+                )
+            )
+            or 0
+        )
+        if body.quantity < booked:
+            raise HTTPException(
+                409,
+                f"Release {booked - body.quantity} assignment(s) first, including future reservations.",
+            )
+        if body.quantity < (row.minimum_seats or 1):
+            raise HTTPException(409, f"Contract minimum is {row.minimum_seats} seats.")
     before = fields(row)
     with db.no_autoflush:
         for k, v in body.model_dump(exclude_unset=True).items():

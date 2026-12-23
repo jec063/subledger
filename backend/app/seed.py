@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import engine
 from app.finance.demo import portfolio
+from app.licences.demo import staff
 from app.models import Department, Membership, Organization, User, Vendor
 
 ORGS = {
@@ -77,6 +78,7 @@ def seed(
             select(Membership.id).where(Membership.organization_id == oid)
         ):
             portfolio(db, oid, reference, list(ORGS).index(name))
+            staff(db, oid, reference, list(ORGS).index(name), DEPARTMENTS)
             continue
         if not created and not claim_demo:
             continue
@@ -108,6 +110,7 @@ def seed(
 
         if reference:
             portfolio(db, oid, reference, list(ORGS).index(name))
+            staff(db, oid, reference, list(ORGS).index(name), DEPARTMENTS)
 
 
 if __name__ == "__main__":
