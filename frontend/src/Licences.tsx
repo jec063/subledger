@@ -186,7 +186,11 @@ export function Licences({ opt = false }: { opt?: boolean }) {
               "Eligible open seats at renewal",
             ],
           ].map(([k, m, y, info]) => (
-            <div className="panel" key={k}>
+            <div
+              className="panel"
+              data-large={m && money(m, code).length > 12 ? true : undefined}
+              key={k}
+            >
               <h3>{k}</h3>
               <strong>
                 {m ? money(m, code) : "—"} <small>/ mo</small>

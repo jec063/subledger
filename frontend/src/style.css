@@ -1471,6 +1471,7 @@ header form input {
   padding: 21px;
 }
 .valuation strong small {
+  white-space: nowrap;
   font-size: 13px;
   letter-spacing: 0;
   font-weight: 450;
@@ -1841,5 +1842,26 @@ button.outline5:hover {
   .oppkey {
     gap: 12px;
     font-size: 11px;
+  }
+}
+
+.valuation [data-large] {
+  container-type: inline-size;
+}
+.valuation [data-large] strong {
+  font-size: clamp(14px, 7.5cqi, 22px);
+}
+.valuation [data-large] p {
+  font-size: clamp(12px, 6cqi, 14px);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .valuation [data-large] {
+    display: block;
+  }
+  .valuation [data-large] strong,
+  .valuation [data-large] p {
+    text-align: left;
+    margin-top: 4px;
   }
 }
