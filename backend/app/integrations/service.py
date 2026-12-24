@@ -18,6 +18,7 @@ from app.models import (
     Membership,
     Organization,
     SyncRun,
+    User,
 )
 
 LEASE = timedelta(minutes=5)
@@ -160,6 +161,8 @@ def reconcile(db: Session, c: Connection, run: SyncRun, data: Directory) -> None
             row.present = False
             row.change = "NOT_OBSERVED"
             run.missing += 1
+        else:
+            row.change = "UNCHANGED"
     db.flush()
 
 
@@ -187,7 +190,10 @@ def synchronize(
     if active is None or active.id != run_id:
         raise HTTPException(409, "Operation superseded.")
     role = db.scalar(
-        select(Membership.role).where(
+        select(Membership.role)
+        .join(User, User.id == Membership.user_id)
+        .where(
+            User.active,
             Membership.organization_id == org,
             Membership.user_id == user,
             Membership.active,

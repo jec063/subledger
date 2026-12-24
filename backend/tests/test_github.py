@@ -1,6 +1,6 @@
 import json
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -12,10 +12,17 @@ from cryptography.hazmat.primitives.serialization import (
     Encoding,
     NoEncryption,
     PrivateFormat,
+    load_pem_private_key,
 )
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
+from app.api import integrations as api
 from app.integrations import github as gh
+from app.integrations import service
 from app.integrations.base import Failure, Identity
+from app.seed import seed
+from tests.test_licences import DAY, ROOT, login
 
 USER = {"id": 101, "login": "sample", "type": "User"}
 NEXT = '<https://api.github.com/orgs/example/members?per_page=100&page=2>; rel="next"'
@@ -32,14 +39,17 @@ INSTALL = {
 
 
 @pytest.fixture
-def binding(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> gh.Binding:
+def binding(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[gh.Binding]:
     monkeypatch.setattr(time, "sleep", lambda _: None)
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     path = tmp_path / "temporary"
     path.write_bytes(
         key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
     )
-    return gh.Binding(1, 2, 3, path)
+    try:
+        yield gh.Binding(1, 2, 3, path)
+    finally:
+        path.unlink(missing_ok=True)
 
 
 def adapter(
@@ -54,8 +64,10 @@ def adapter(
             and req.headers["X-GitHub-Api-Version"] == "2026-03-10"
         )
         if req.url.path.startswith("/app/"):
+            key = load_pem_private_key(binding.key.read_bytes(), None)
+            assert isinstance(key, rsa.RSAPrivateKey)
             claims = jwt.decode(
-                req.headers["authorization"][7:], options={"verify_signature": False}
+                req.headers["authorization"][7:], key.public_key(), algorithms=["RS256"]
             )
             assert claims["iss"] == "1" and claims["exp"] - claims["iat"] <= 600
             if req.method == "POST":
@@ -190,3 +202,46 @@ def test_timeout_and_recovery(binding: gh.Binding) -> None:
     assert (
         len(adapter(binding, directory).fetch(False).accounts) == 1 and len(calls) == 4
     )
+
+
+def test_partial_http_import_keeps_prior_identities(
+    binding: gh.Binding, db: Session, http: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seed(db, reference=DAY)
+    login(db, http, "owner")
+    monkeypatch.setattr(api, "settings", lambda org: binding)
+    monkeypatch.setattr(service, "settings", lambda org: binding)
+
+    def transport_page(page: int) -> httpx.Response:
+        if mode == "partial":
+            return (
+                first()
+                if page == 1
+                else httpx.Response(403, text="private provider response")
+            )
+        if mode == "complete":
+            return httpx.Response(200, json=[dict(USER, login="new-name")])
+        return httpx.Response(200, json=[USER, dict(USER, id=202, login="second")])
+
+    monkeypatch.setattr(
+        service, "GitHub", lambda config: adapter(config, transport_page)
+    )
+    base = ROOT + "/integrations"
+    mode = "initial"
+    path = (
+        base
+        + "/"
+        + http.post(base + "/github", json={"source": "GITHUB_MEMBERSHIP"}).json()["id"]
+    )
+    assert http.post(path + "/sync").json()["added"] == 2
+    before = http.get(path + "/accounts")
+    row = before.json()["items"][0]
+    mode = "partial"
+    assert http.post(path + "/sync").json()["error"] == "PERMISSIONS"
+    assert http.get(path + "/accounts").text == before.text
+    assert "private provider response" not in http.get(path + "/sync-runs").text
+    mode = "complete"
+    final = http.post(path + "/sync").json()
+    assert final["updated"] == final["missing"] == 1
+    renamed = http.get(path + "/accounts?search=new-name").json()["items"][0]
+    assert renamed["id"] == row["id"] and renamed["change"] == "RENAMED"

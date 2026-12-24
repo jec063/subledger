@@ -1,0 +1,16 @@
+# Optional, explicit override for an authorized organization only.
+services:
+  api:
+    environment:
+      SL_GITHUB_TENANT: ${SL_GITHUB_TENANT:?Specify the authorized SubLedger organization UUID}
+      SL_GITHUB_ORG_ID: ${SL_GITHUB_ORG_ID:?Specify the numeric GitHub organization ID}
+      SL_GITHUB_APP_ID: ${SL_GITHUB_APP_ID:?Specify the numeric GitHub App ID}
+      SL_GITHUB_INSTALLATION_ID: ${SL_GITHUB_INSTALLATION_ID:?Specify the installation ID}
+      SL_GITHUB_KEY_FILE: /run/secrets/github-app.pem
+    volumes:
+      - type: bind
+        source: ${SL_GITHUB_KEY_PATH:?Specify an absolute path outside the project}
+        target: /run/secrets/github-app.pem
+        read_only: true
+        bind:
+          create_host_path: false

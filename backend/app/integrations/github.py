@@ -201,11 +201,13 @@ class GitHub:
                 url = urlsplit(links[rel]["url"])
                 params = parse_qs(url.query, strict_parsing=True)
                 number = int(params["page"][0])
-                if (url.scheme, url.netloc, url.path) != (
-                    "https",
-                    "api.github.com",
-                    path,
-                ) or params != {"per_page": ["100"], "page": [str(number)]}:
+                if (
+                    (url.scheme, url.netloc) != ("https", "api.github.com")
+                    or url.path
+                    not in (path, f"/organizations/{self.binding.org}/members")
+                    or url.fragment
+                    or params != {"per_page": ["100"], "page": [str(number)]}
+                ):
                     raise Failure("PAGINATION")
                 if rel == "last":
                     if total_pages not in (None, number) or number < page:

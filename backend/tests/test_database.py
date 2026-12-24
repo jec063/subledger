@@ -55,6 +55,10 @@ def test_migration_round_trip(database: Engine) -> None:
         "employees",
         "assignments",
         "usage_observations",
+        "integration_connections",
+        "external_accounts",
+        "identity_mappings",
+        "sync_runs",
     }
     assert {c["name"] for c in inspector.get_check_constraints("organizations")} == {
         "organization_name_present",
