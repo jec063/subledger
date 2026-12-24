@@ -15,6 +15,7 @@ PERMISSIONS = {
     "ADMIN": {
         "finance",
         "licences",
+        "integrations",
         "read",
         "vendor",
         "department",
@@ -25,6 +26,7 @@ PERMISSIONS = {
     "OWNER": {
         "finance",
         "licences",
+        "integrations",
         "read",
         "vendor",
         "department",
@@ -32,6 +34,7 @@ PERMISSIONS = {
         "members",
         "audit",
         "transfer",
+        "configure_integrations",
         "admin",
     },
 }
@@ -97,3 +100,5 @@ def audit(db: Session, org: UUID, actor: UUID, action: str, resource: UUID) -> N
 
 
 Licences = Annotated[Membership, Depends(authorize("licences"))]
+IntegrationManager = Annotated[Membership, Depends(authorize("integrations"))]
+IntegrationOwner = Annotated[Membership, Depends(authorize("configure_integrations"))]

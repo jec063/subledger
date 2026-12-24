@@ -11,6 +11,7 @@ from sqlalchemy.exc import (
 )
 
 from app.api.finance import router as finance_router
+from app.api.integrations import router as integrations_router
 from app.api.licences import router as licence_router
 from app.api.management import router as management_router
 from app.api.routes import DB, router
@@ -26,6 +27,7 @@ app.include_router(auth_router)
 app.include_router(management_router)
 app.include_router(finance_router)
 app.include_router(licence_router)
+app.include_router(integrations_router)
 
 
 @app.exception_handler(SQLAlchemyError)
@@ -44,7 +46,7 @@ def health() -> dict[str, str]:
 def ready(db: DB) -> dict[str, str]:
     db.execute(
         text(
-            "SELECT 1 FROM organizations, departments, vendors, memberships, users, credentials, invitations, audit_events, plans, subscriptions, employees, assignments, usage_observations LIMIT 0"
+            "SELECT 1 FROM organizations, departments, vendors, memberships, users, credentials, invitations, audit_events, plans, subscriptions, employees, assignments, usage_observations, integration_connections, external_accounts, sync_runs, identity_mappings LIMIT 0"
         )
     )
     return {"status": "ready"}
@@ -54,6 +56,8 @@ def ready(db: DB) -> dict[str, str]:
 async def validation_error(
     request: Request, exc: RequestValidationError
 ) -> JSONResponse:
+    if "/integrations" in request.url.path:
+        return JSONResponse({"detail": "Invalid integration request"}, status_code=422)
     if request.url.path == "/api/v1/auth/login":
         return JSONResponse({"detail": "Invalid login request"}, status_code=422)
     return await request_validation_exception_handler(request, exc)
