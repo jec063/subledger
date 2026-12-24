@@ -391,3 +391,115 @@ class Observation(TenantRow):
             "created_at",
         ),
     )
+
+
+class Connection(TenantRow):
+    __tablename__ = "integration_connections"
+    provider: Mapped[str] = mapped_column(default="GITHUB")
+    source: Mapped[str]
+    external_id: Mapped[str]
+    installation_id: Mapped[str]
+    name: Mapped[str | None]
+    status: Mapped[str] = mapped_column(default="CONFIGURED")
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    attempted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error: Mapped[str | None]
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "provider", "source"),
+        CheckConstraint("source IN ('SYNTHETIC','GITHUB_MEMBERSHIP')"),
+        CheckConstraint(
+            "status IN ('CONFIGURED','CONNECTED','DEMO','ATTENTION','DISCONNECTED')"
+        ),
+        Index(
+            "bound_installation",
+            "provider",
+            "installation_id",
+            unique=True,
+            postgresql_where=text("source='GITHUB_MEMBERSHIP'"),
+        ),
+    )
+
+
+class SyncRun(TenantRow):
+    __tablename__ = "sync_runs"
+    connection_id: Mapped[UUID]
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    kind: Mapped[str]
+    status: Mapped[str] = mapped_column(default="RUNNING")
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    received: Mapped[int] = mapped_column(default=0)
+    added: Mapped[int] = mapped_column(default=0)
+    updated: Mapped[int] = mapped_column(default=0)
+    unchanged: Mapped[int] = mapped_column(default=0)
+    missing: Mapped[int] = mapped_column(default=0)
+    error: Mapped[str | None]
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "connection_id"],
+            ["integration_connections.organization_id", "integration_connections.id"],
+        ),
+        UniqueConstraint("organization_id", "connection_id", "id"),
+        CheckConstraint(
+            "kind IN ('SYNC','VERIFY') AND status IN ('RUNNING','SUCCEEDED','FAILED')"
+        ),
+        Index(
+            "one_running",
+            "connection_id",
+            unique=True,
+            postgresql_where=text("status='RUNNING'"),
+        ),
+        Index("sync_history", "connection_id", "created_at", "id"),
+    )
+
+
+class ExternalAccount(TenantRow):
+    __tablename__ = "external_accounts"
+    connection_id: Mapped[UUID]
+    external_id: Mapped[str]
+    login: Mapped[str]
+    account_type: Mapped[str]
+    present: Mapped[bool] = mapped_column(default=True)
+    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_run_id: Mapped[UUID]
+    change: Mapped[str]
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "connection_id", "last_run_id"],
+            ["sync_runs.organization_id", "sync_runs.connection_id", "sync_runs.id"],
+        ),
+        UniqueConstraint("connection_id", "external_id"),
+        UniqueConstraint("organization_id", "id"),
+        Index("external_directory", "connection_id", text("lower(login)"), "id"),
+    )
+
+
+class IdentityMapping(TenantRow):
+    __tablename__ = "identity_mappings"
+    account_id: Mapped[UUID]
+    employee_id: Mapped[UUID]
+    source: Mapped[str]
+    confirmed_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    confirmed_login: Mapped[str]
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "account_id"],
+            ["external_accounts.organization_id", "external_accounts.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "employee_id"],
+            ["employees.organization_id", "employees.id"],
+        ),
+        CheckConstraint("source IN ('MANUAL','SYNTHETIC')"),
+        Index(
+            "one_current_mapping",
+            "account_id",
+            unique=True,
+            postgresql_where=text("revoked_at IS NULL"),
+        ),
+        Index("mapped_employee", "organization_id", "employee_id"),
+    )
