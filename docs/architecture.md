@@ -68,6 +68,14 @@ erDiagram
   organizations ||--o{ invitations : issues
   users ||--o{ invitations : receives
   users ||--o{ invitations : sends
+  organizations ||--o{ integration_connections : configures
+  integration_connections ||--o{ sync_runs : tracks
+  integration_connections ||--o{ external_accounts : scopes
+  sync_runs ||--o{ external_accounts : last_observed
+  external_accounts ||--o{ identity_mappings : links
+  employees ||--o{ identity_mappings : confirms
+  users ||--o{ sync_runs : requests
+  users ||--o{ identity_mappings : records
   organizations ||--o{ audit_events : records
   users ||--o{ audit_events : performs
 ```
@@ -110,6 +118,8 @@ References include [Python secrets](https://docs.python.org/3/library/secrets.ht
 | Change roles between MEMBER and VIEWER or remove either | Yes | Yes | — | — |
 | Grant, invite, revoke, change or remove ADMIN | Yes | — | — | — |
 | Read audit history | Yes | Yes | — | — |
+| Read GitHub identities, verify, sync and map | Yes | Yes | — | — |
+| Configure or disconnect integrations | Yes | — | — | — |
 | Read plans, contracts, projections and spending | Yes | Yes | Yes | Yes |
 | Create and change plans, contracts and cancellations | Yes | Yes | — | — |
 | Transfer ownership | Yes | — | — | — |
@@ -166,6 +176,14 @@ erDiagram
   assignments ||--o{ usage_observations : documents
   users |o--o{ assignments : administers
   users |o--o{ usage_observations : records
+  organizations ||--o{ integration_connections : configures
+  integration_connections ||--o{ sync_runs : tracks
+  integration_connections ||--o{ external_accounts : scopes
+  sync_runs ||--o{ external_accounts : last_observed
+  external_accounts ||--o{ identity_mappings : links
+  employees ||--o{ identity_mappings : confirms
+  users ||--o{ sync_runs : requests
+  users ||--o{ identity_mappings : records
   organizations ||--o{ audit_events : records
   users ||--o{ audit_events : acts
 ```
@@ -184,3 +202,7 @@ Keep employee identities independent of login accounts. Licence assignments, act
 ## Licence inventory
 
 Revision f0e74d66b857 follows 7f8f028843a6. The three new tables use tenant-scoped composite foreign keys. Subscription terms add nullable minimum_seats and reduction_policy with an UNKNOWN default. Upgrade creates no employees, assignments or evidence. Downgrade removes those tables and terms, leaving the shared btree_gist extension installed. See [licence management](licence-management.md) for write serialization, evidence rules, calculations and the integration boundary.
+
+## External identity directory
+
+Migration b9e27e92294b follows f0e74d66b857. New tables start empty. The downgrade discards connections, runs, accounts and identity mappings. Existing employees, audit events, contracts, assignments and usage observations survive. The [GitHub guide](github-integration.md) describes permission boundaries, transaction scope and the distinct synthetic and provider sources.
