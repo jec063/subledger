@@ -334,3 +334,69 @@ it("never requests individual records for a viewer without entitlement", async (
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(screen.queryByText("Assign licence")).toBeNull();
 });
+
+import { Integrations } from "./Integrations";
+const directory = {
+  id: "connect",
+  source: "SYNTHETIC",
+  name: "sample-demo",
+  status: "DEMO",
+  accounts: 16,
+  matched: 11,
+  unmatched: 5,
+  reviews: 7,
+  synced_at: "2026-01-01T00:00:00Z",
+};
+it("keeps configuration with owners and reports missing server settings", async () => {
+  vi.stubGlobal("fetch", async (_: string, options: RequestInit) =>
+    options.method === "POST"
+      ? Response.json(
+          { detail: "Set the GitHub App binding." },
+          { status: 409 },
+        )
+      : Response.json([]),
+  );
+  view(<Integrations />);
+  expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
+  await userEvent.click(await screen.findByText("Configure GitHub App"));
+  expect(await screen.findByRole("alert")).toHaveTextContent("binding");
+});
+it("labels fictional accounts and hides configuration from administrators", async () => {
+  vi.stubGlobal("fetch", async () => Response.json([directory]));
+  view(<Integrations />, "ADMIN");
+  expect(await screen.findByText("Synthetic demo")).toBeVisible();
+  expect(screen.queryByText("Connected")).toBeNull();
+  expect(screen.queryByText("Configure GitHub App")).toBeNull();
+  expect(screen.getByText("Sync now")).toBeEnabled();
+});
+it("explains attention and preserves last successful totals", async () => {
+  vi.stubGlobal("fetch", async () =>
+    Response.json([
+      {
+        ...directory,
+        status: "ATTENTION",
+        error: "PERMISSIONS",
+        attempted_at: directory.synced_at,
+      },
+    ]),
+  );
+  view(<Integrations />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Members read");
+  expect(screen.getByText("16")).toBeVisible();
+});
+it("blocks overlapping syncs and offers owners a reconnect action", async () => {
+  vi.stubGlobal("fetch", async () =>
+    Response.json([
+      { ...directory, status: "SYNCHRONIZING" },
+      {
+        ...directory,
+        id: "two",
+        source: "GITHUB_MEMBERSHIP",
+        status: "DISCONNECTED",
+      },
+    ]),
+  );
+  view(<Integrations />);
+  expect(await screen.findByText("Working…")).toBeDisabled();
+  expect(screen.getByText("Reconnect")).toBeEnabled();
+});

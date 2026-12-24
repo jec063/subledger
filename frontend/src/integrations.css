@@ -1,0 +1,399 @@
+.intg {
+  --sub: #596980;
+  overflow-wrap: anywhere;
+}
+.igCard,
+.igSetup,
+.igMap {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  margin-bottom: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.igMap {
+  margin-bottom: 0;
+}
+.intg p,
+.igMap p,
+.intg small,
+.igMap small,
+.igFoot > span,
+.igBetween {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.6;
+}
+.intg small,
+.igMap small {
+  display: block;
+  font-size: 12px;
+}
+.ghMark {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  color: #161f32;
+}
+.igFlex,
+.igNote,
+.igTop,
+.igFoot,
+.igSetup,
+.igTop a,
+.igBetween,
+.igTools,
+.igCounts,
+.igTabs,
+.igTag,
+.igWarn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.igTop,
+.igFoot,
+.igBetween,
+.igSetup,
+.igCounts {
+  justify-content: space-between;
+}
+.igSetup {
+  padding: 24px;
+  gap: 18px;
+}
+.igSetup > p {
+  flex: 1 1 270px;
+}
+.igSetup .ghMark,
+.igTop .ghMark {
+  margin-right: 6px;
+}
+.igTop {
+  padding: 24px;
+}
+.igTop h2,
+.igSetup h2 {
+  font-size: 19px;
+  letter-spacing: -0.45px;
+}
+.igTop a {
+  color: var(--violet);
+  font-weight: 600;
+  font-size: 13px;
+  gap: 3px;
+}
+.igIntro {
+  margin: 0 24px 20px;
+}
+.igNote {
+  color: var(--sub);
+  font-size: 13px;
+  flex-wrap: nowrap;
+  line-height: 1.6;
+}
+.igNote svg {
+  color: var(--violet);
+}
+.igTag {
+  display: inline-flex;
+  gap: 4px;
+  font-weight: 550;
+  border-radius: 6px;
+  font-size: 11px;
+  color: #44546a;
+  background: #edf1f6;
+  padding: 4px 8px;
+}
+.igTag.demo {
+  background: #efedff;
+  color: #5041c9;
+}
+.igTag svg.lucide {
+  height: 14px;
+  width: 14px;
+}
+.igTag.SUCCEEDED,
+.igTag.CONNECTED,
+.igSuccess {
+  color: #116b55;
+  background: #e4f7f0;
+}
+.igTag.ATTENTION,
+.igTag.FAILED,
+.igWarn {
+  color: #935117;
+  background: #fff3df;
+}
+.igWarn,
+.igSuccess {
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 13px;
+  flex-wrap: nowrap;
+}
+.igWarn p {
+  color: inherit;
+}
+.igFoot {
+  padding: 17px 24px;
+}
+.igCard > .panel > .igFoot {
+  border-top: 1px solid var(--border);
+}
+.igFoot b {
+  font-weight: 550;
+  color: #27324b;
+  margin-left: 6px;
+}
+.igMetrics,
+.igOverview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.igMetrics {
+  border-top: 1px solid var(--border);
+  padding: 20px 0;
+}
+.igMetrics > div {
+  padding: 0 24px;
+}
+.igMetrics > div + div {
+  border-left: 1px solid var(--border);
+}
+.igMetrics span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.igMetrics svg {
+  color: var(--violet);
+}
+.igMetrics strong,
+.igOverview strong {
+  display: block;
+  font-weight: 640;
+  font-size: 28px;
+  letter-spacing: -1px;
+  margin-top: 6px;
+}
+.igTabs {
+  border-bottom: 1px solid #dce1eb;
+  gap: 22px;
+}
+.igTabs button {
+  background: none;
+  box-shadow: none;
+  padding: 10px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--sub);
+}
+.igTabs button[aria-pressed="true"] {
+  color: var(--violet);
+  border-color: var(--violet);
+}
+.igOverview {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.igOverview section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.igOverview .text {
+  margin-top: auto;
+  padding-top: 10px;
+}
+.igBar,
+.igBetween {
+  width: 100%;
+}
+.igBar,
+.igBar div {
+  height: 9px;
+  background: #e7e9f2;
+  border-radius: 10px;
+}
+.igBar div {
+  background: var(--violet);
+}
+.igOverview .igNote {
+  background: #f6f7fb;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 8px 0;
+}
+.igTools {
+  padding: 19px 22px;
+}
+.igTools h2 {
+  margin-right: auto;
+}
+.igTools .search {
+  max-width: 300px;
+}
+.igRow,
+.igRun,
+.igFinding {
+  display: grid;
+  gap: 14px;
+  padding: 15px 22px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  align-items: center;
+  grid-template-columns: 1.3fr 1.1fr 1fr 1fr 98px;
+}
+.igRow b,
+.igRun b,
+.igFinding b,
+.igMap b {
+  font-weight: 600;
+}
+.igHead {
+  background: #f8f9fc;
+  color: #5e6c82;
+  font-size: 12px;
+  font-weight: 550;
+  padding-block: 11px;
+}
+.igRow button,
+.igFinding button {
+  min-height: 32px;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.igRow button:has(.lucide-link-2),
+.igFinding button:has(.lucide-link-2) {
+  color: var(--violet);
+  background: #f5f4ff;
+  border-color: #dedbfa;
+}
+.igFinding {
+  grid-template-columns: 1fr 3fr 98px;
+  padding-block: 19px;
+}
+.igFinding p {
+  margin: 4px 0;
+}
+.igRun {
+  grid-template-columns: 1fr 2fr;
+  padding-block: 20px;
+}
+.igRun .igTag {
+  margin: 0 0 6px 5px;
+}
+.igCounts b {
+  display: block;
+  font-size: 18px;
+  margin-top: 4px;
+}
+.igChoices {
+  display: grid;
+  gap: 6px;
+}
+.igChoices > button {
+  justify-content: space-between;
+  white-space: normal;
+  text-align: left;
+}
+.igChoices > button[aria-pressed="true"] {
+  background: #f2f0ff;
+  color: var(--violet);
+  border-color: var(--violet);
+}
+.igMap label {
+  display: grid;
+  gap: 7px;
+}
+.igMap input {
+  width: 100%;
+}
+@media (max-width: 1080px) {
+  .igMetrics > div {
+    padding: 0 15px;
+  }
+  .igRow {
+    gap: 9px;
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 760px) {
+  .igTop,
+  .igFoot,
+  .igSetup,
+  .igTools {
+    padding: 16px;
+  }
+  .igTop > .igFlex,
+  .igSetup > .igFlex:first-child {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+  }
+  .ghMark {
+    width: 32px;
+    height: 32px;
+  }
+  .igIntro {
+    margin-inline: 16px;
+  }
+  .igMetrics {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 14px;
+    padding: 15px 0;
+  }
+  .igMetrics > div:nth-child(3) {
+    border: 0;
+  }
+  .igMetrics strong {
+    font-size: 23px;
+  }
+  .igTabs {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .igTabs button {
+    font-size: 12px;
+  }
+  .igOverview,
+  .igFinding,
+  .igRun {
+    grid-template-columns: 1fr;
+  }
+  .igRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .igHead {
+    display: none;
+  }
+  .igRow button,
+  .igFinding button {
+    justify-self: start;
+  }
+  .igTools .search {
+    max-width: none;
+  }
+  .igCounts {
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  .igFoot b {
+    margin: 0;
+    display: block;
+  }
+  .igFoot button,
+  .igSetup button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .igTools h2 {
+    width: 100%;
+  }
+}
