@@ -16,6 +16,7 @@ import {
 } from "@tanstack/react-query";
 import {
   Activity,
+  Plug,
   Contact,
   Armchair,
   ChartPie,
@@ -51,6 +52,7 @@ import { Overview, Renewals } from "./Reports";
 import { Subscriptions, Details } from "./Subscriptions";
 import { Employees, PersonDetail } from "./Employees";
 import { Licences, InventoryDetail } from "./Licences";
+import { Integrations } from "./Integrations";
 import { Directory, Settings, Team, History } from "./Management";
 
 export function SignIn({
@@ -285,6 +287,7 @@ const nav = [
   ["/departments", "Departments", Network],
   ["/employees", "Employees", Contact],
   ["/team", "Team", Users],
+  ["/integrations", "Integrations", Plug],
   ["/activity", "Activity", Activity],
   ["/settings", "Settings", Settings2],
 ] as const;
@@ -462,6 +465,7 @@ function Shell({
                 <Route path="/employees" element={<Employees />} />
                 <Route path="/employees/:id" element={<PersonDetail />} />
                 <Route path="/team" element={<Team />} />
+                <Route path="/integrations/:id?" element={<Integrations />} />
                 <Route path="/activity" element={<History />} />
                 <Route path="/settings" element={<Settings />} />
               </>

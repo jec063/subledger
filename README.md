@@ -38,6 +38,12 @@ PostgreSQL 17 runs on the internal Compose network. The non-root API listens on 
 
 For existing milestone 2 synthetic memberships, run `docker compose exec api python -m app.seed --reference-date 2027-01-01` after upgrading. For new relative schedules choose today's local date on a fresh database. Omit the flag to seed the directory alone. Repeating the command skips existing contracts, even with a different reference. To try another anchor use an isolated Compose project and fresh volume, stopping the previous stack first to free port 8800. Keep existing volumes intact.
 
+## Explore GitHub membership
+
+Use `docker compose exec api python -m app.operator owner@example.com` and sign into Harbour Analytics. Open **Integrations → Start demo → Manage integration**. Review a renamed identity, map an unmatched account, then simulate an outage and retry. All demo identities are fictional. The demo works offline from GitHub with no app configuration. Live verification is pending separate authorization.
+
+[GitHub App guide and owner checklist](docs/github-integration.md) · [Synthetic GitHub dashboard](docs/screenshots/github.png)
+
 ## Explore licences
 
 Sign in as admin@example.com, select **Licences**, open Slack and review its assigned employees. Under **Optimization**, choose the Slack scenario and move the slider from 18 to 19. This changes only the preview. The **Employees** page supports editing and offboarding. Revocations affect internal records only.
