@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "7c784d833893d04f28ed",
+  "position": {
+    "x": 18,
+    "y": 350,
+    "z": 12,
+    "width": 1244,
+    "height": 350,
+    "tabOrder": 12
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactControl"
+                    }
+                  },
+                  "Property": "Metric"
+                }
+              },
+              "queryRef": "FactControl.Metric",
+              "nativeQueryRef": "Metric"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactControl"
+                    }
+                  },
+                  "Property": "Scope"
+                }
+              },
+              "queryRef": "FactControl.Scope",
+              "nativeQueryRef": "Scope"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Control Source"
+                }
+              },
+              "queryRef": "FactContract.Control Source",
+              "nativeQueryRef": "Control Source"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Control Model"
+                }
+              },
+              "queryRef": "FactContract.Control Model",
+              "nativeQueryRef": "Control Model"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Control Variance"
+                }
+              },
+              "queryRef": "FactContract.Control Variance",
+              "nativeQueryRef": "Control Variance"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactControl"
+                    }
+                  },
+                  "Property": "Status"
+                }
+              },
+              "queryRef": "FactControl.Status",
+              "nativeQueryRef": "Status"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Export checks \u00b7 compare only within each metric and currency'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "SubLedger Finance",
+  "dataColors": ["#5046C8","#14766D","#2C5796","#B05B13","#7B498E","#46566F","#982F4A","#157D9A"],
+  "background": "#FFFFFF",
+  "foreground": "#152843",
+  "tableAccent": "#5046C8",
+  "good": "#117565",
+  "neutral": "#9B560B",
+  "bad": "#B32440",
+  "textClasses": {
+    "label": {"fontSize": 11,"fontFace":"Segoe UI","color":"#263952"},
+    "title": {"fontSize": 13,"fontFace":"Segoe UI Semibold","color":"#142743"},
+    "callout": {"fontSize": 26,"fontFace":"Segoe UI Semibold","color":"#142743"}
+  }
+}
