@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "failed": 0,
+  "quickCurrency": "AUD",
+  "report": "2027-01-01",
+  "refresh": "2026-12-25T21:18:29+00:00",
+  "rows": {
+    "DimOrganization": 1,
+    "DimSnapshot": 1,
+    "DimCurrency": 3,
+    "DimVendor": 10,
+    "DimDepartment": 7,
+    "DimSubscription": 15,
+    "DimDate": 90,
+    "FactContract": 15,
+    "FactRenewal": 21,
+    "FactControl": 69,
+    "AuditSummary": 0,
+    "Browser": 11,
+    "ExceptionDemo": 9,
+    "Dictionary": 101
+  }
+}

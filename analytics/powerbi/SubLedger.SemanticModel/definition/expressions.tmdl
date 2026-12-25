@@ -1,0 +1,3 @@
+expression SourceFolder = "C:\SubLedger\run" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression UseCsv = false meta [IsParameterQuery=true, Type="Logical", IsParameterQueryRequired=true]

@@ -1,0 +1,102 @@
+TableName,FieldName,DataType,Definition,Source,Transformation,Nullable,Unit,Validation
+DimOrganization,OrganizationKey,text,Authorized organization UUID,organizations and employees,Stable text,No,text,Unique composite member
+DimOrganization,Organization,text,Workspace name,organizations and employees,Stable text,No,text,Required
+DimOrganization,EmployeeCount,integer,"Employees started and not departed at snapshot, including leave",organizations and employees,Whole count,No,integer,Nonnegative
+DimSnapshot,SnapshotDate,date,Single reporting day,Run parameters,ISO date,No,date,Unique composite member
+DimSnapshot,RefreshUTC,text,"Extraction instant in UTC, ISO 8601",Run parameters,Stable text,No,text,Required
+DimCurrency,Currency,text,"Contract currency code, no FX",Contract currency policy,Stable text,No,text,Unique composite member
+DimCurrency,Decimals,integer,Currency minor digits,Contract currency policy,Whole count,No,integer,Nonnegative
+DimVendor,VendorKey,text,Contract supplier UUID,vendors,Stable text,No,text,Unique composite member
+DimVendor,Vendor,text,Supplier name,vendors,Stable text,No,text,Required
+DimDepartment,DepartmentKey,text,Owner UUID or UNALLOCATED for a null owner,departments,Stable text,No,text,Unique composite member
+DimDepartment,Department,text,"Contract owner, independent of employee team",departments,Stable text,No,text,Required
+DimSubscription,SubscriptionKey,text,Stable contract UUID,subscriptions and plans,Stable text,No,text,Unique composite member
+DimSubscription,Contract,text,Contract display name,subscriptions and plans,Stable text,No,text,Required
+DimSubscription,PlanKey,text,Vendor plan UUID,subscriptions and plans,Stable text,No,text,Required
+DimSubscription,Plan,text,Catalogue plan name,subscriptions and plans,Stable text,No,text,Required
+DimSubscription,Frequency,text,Contract charge interval,subscriptions and plans,Stable text,No,text,Required
+DimSubscription,Pricing,text,Flat rate or per seat,subscriptions and plans,Stable text,No,text,Required
+DimSubscription,StartDate,date,Original billing anchor,subscriptions and plans,ISO date,No,date,Required
+DimSubscription,EndDate,date,Exclusive expiry,subscriptions and plans,ISO date,Yes,date,Optional
+DimSubscription,CancelDate,date,Exclusive cancellation effective day,subscriptions and plans,ISO date,Yes,date,Optional
+DimDate,DueDate,date,Projected charge day,90-day projection,ISO date,No,date,Unique composite member
+DimDate,MonthStart,date,First day of projected month,90-day projection,ISO date,No,date,Required
+DimDate,DaysAhead,integer,Due date less snapshot in days,90-day projection,Whole count,No,integer,Nonnegative
+FactContract,OrganizationKey,text,Authorized organization UUID,subscriptions and assignment aggregates,Stable text,No,text,Existing dimension
+FactContract,SnapshotDate,date,Single reporting day,subscriptions and assignment aggregates,ISO date,No,date,Unique composite member
+FactContract,Currency,text,"Contract currency code, no FX",subscriptions and assignment aggregates,Stable text,No,text,Required
+FactContract,SubscriptionKey,text,Stable contract UUID,subscriptions and assignment aggregates,Stable text,No,text,Unique composite member
+FactContract,VendorKey,text,Contract supplier UUID,subscriptions and assignment aggregates,Stable text,No,text,Existing dimension
+FactContract,DepartmentKey,text,Owner UUID or UNALLOCATED for a null owner,subscriptions and assignment aggregates,Stable text,No,text,Existing dimension
+FactContract,State,text,Current calendar status including pending cancellation,subscriptions and assignment aggregates,Stable text,No,text,Required
+FactContract,Quantity,integer,Contracted billing units,subscriptions and assignment aggregates,Whole count,No,integer,Nonnegative
+FactContract,UnitPrice,decimal,Price per unit per period,subscriptions and assignment aggregates,Exact decimal,No,contract currency,Nonnegative
+FactContract,AnnualCost,decimal,"Active unit price × quantity × periods per year, otherwise zero",subscriptions and assignment aggregates,Exact decimal,No,contract currency,Nonnegative
+FactContract,Purchased,integer,Active contracted per-seat units,subscriptions and assignment aggregates,Whole count,No,seats,Nonnegative
+FactContract,Assigned,integer,Open assignments on reporting day,subscriptions and assignment aggregates,Whole count,No,seats,Nonnegative
+FactContract,Unassigned,integer,Purchased less assigned,subscriptions and assignment aggregates,Whole count,No,seats,Nonnegative
+FactContract,Recent,integer,Recent positive evidence,subscriptions and assignment aggregates,30-day classification,No,seats,Nonnegative
+FactContract,Inactive,integer,Full fresh coverage without recent activity,subscriptions and assignment aggregates,30-day classification,No,seats,Nonnegative
+FactContract,Unknown,integer,No usable observation or incomplete coverage,subscriptions and assignment aggregates,30-day classification,No,seats,Nonnegative
+FactContract,Stale,integer,Latest observation older than seven days,subscriptions and assignment aggregates,30-day classification,No,seats,Nonnegative
+FactContract,NewSeats,integer,Assigned inside the evidence window,subscriptions and assignment aggregates,30-day classification,No,seats,Nonnegative
+FactContract,Departed,integer,Assignments to departed employees,subscriptions and assignment aggregates,30-day classification,No,seats,Nonnegative
+FactContract,Reserved,integer,Later bookings that limit reduction,subscriptions and assignment aggregates,Whole count,No,seats,Nonnegative
+FactContract,Eligible,integer,Open units removable at renewal under known terms,subscriptions and assignment aggregates,Whole count,No,seats,Nonnegative
+FactContract,MinimumSeats,integer,Recorded contractual floor,subscriptions and assignment aggregates,Whole count,Yes,integer,Nonnegative
+FactContract,Restriction,text,Reduction eligibility or limiting condition,subscriptions and assignment aggregates,Stable text,No,text,Required
+FactContract,OpenAnnual,decimal,Annual price of unassigned capacity,subscriptions and assignment aggregates,Annual unit rate × open seats,No,contract currency,Nonnegative
+FactContract,ReviewAnnual,decimal,Annual value of inactive plus departed assignments,subscriptions and assignment aggregates,Annual unit rate × review seats,No,contract currency,Nonnegative
+FactContract,EligibleAnnual,decimal,"Estimated annual reduction at renewal, a subset of open cost",subscriptions and assignment aggregates,Annual unit rate × eligible seats,No,contract currency,Nonnegative
+FactRenewal,OrganizationKey,text,Authorized organization UUID,Contract billing calendar,Stable text,No,text,Existing dimension
+FactRenewal,SnapshotDate,date,Single reporting day,Contract billing calendar,ISO date,No,date,Required
+FactRenewal,Currency,text,"Contract currency code, no FX",Contract billing calendar,Stable text,No,text,Required
+FactRenewal,SubscriptionKey,text,Stable contract UUID,Contract billing calendar,Stable text,No,text,Unique composite member
+FactRenewal,VendorKey,text,Contract supplier UUID,Contract billing calendar,Stable text,No,text,Existing dimension
+FactRenewal,DepartmentKey,text,Owner UUID or UNALLOCATED for a null owner,Contract billing calendar,Stable text,No,text,Existing dimension
+FactRenewal,DueDate,date,Projected charge day,Contract billing calendar,ISO date,No,date,Unique composite member
+FactRenewal,Charge,decimal,"Projected period charge, excluding initial purchase",Contract billing calendar,Exact decimal,No,contract currency,Nonnegative
+FactControl,OrganizationKey,text,Authorized organization UUID,"Finance summary, licence report and SQL",Stable text,No,text,Existing dimension
+FactControl,Organization,text,Workspace name,"Finance summary, licence report and SQL",Stable text,No,text,Required
+FactControl,SnapshotDate,date,Single reporting day,"Finance summary, licence report and SQL",ISO date,No,date,Required
+FactControl,Currency,text,"Contract currency code, no FX","Finance summary, licence report and SQL",Stable text,No,text,Unique composite member
+FactControl,Metric,text,Measure being checked,"Finance summary, licence report and SQL",Stable text,No,text,Unique composite member
+FactControl,Scope,text,Portfolio or dimension key within currency,"Finance summary, licence report and SQL",Stable text,No,text,Unique composite member
+FactControl,SourceValue,decimal,Operational control amount or count,"Finance summary, licence report and SQL",Exact decimal,No,metric units,Nonnegative
+FactControl,ModelValue,decimal,Independent Python aggregation of exported rows,"Finance summary, licence report and SQL",Exact decimal,No,metric units,Nonnegative
+FactControl,Difference,decimal,Model less source,"Finance summary, licence report and SQL",Exact decimal,No,metric units,Required
+FactControl,Tolerance,decimal,Maximum absolute permitted difference,"Finance summary, licence report and SQL",Exact decimal,No,metric units,Nonnegative
+FactControl,Status,text,"PASS inside tolerance, FAIL otherwise","Finance summary, licence report and SQL",Stable text,No,text,Required
+FactControl,Explanation,text,Basis of the comparison,"Finance summary, licence report and SQL",Stable text,No,text,Required
+AuditSummary,EventDate,date,UTC event day,audit_events,ISO date,No,date,Unique composite member
+AuditSummary,Action,text,Allowlisted resource action category,audit_events,Stable text,No,text,Unique composite member
+AuditSummary,Events,integer,Count of operational audit entries,audit_events,Whole count,No,integer,Nonnegative
+Browser,Organization,text,Workspace name,FactContract with dimensions,Stable text,No,text,Required
+Browser,SnapshotDate,date,Single reporting day,FactContract with dimensions,ISO date,No,date,Required
+Browser,Currency,text,"Contract currency code, no FX",FactContract with dimensions,Stable text,No,text,Required
+Browser,Vendor,text,Supplier name,FactContract with dimensions,Stable text,No,text,Required
+Browser,Department,text,"Contract owner, independent of employee team",FactContract with dimensions,Stable text,No,text,Required
+Browser,Contract,text,Contract display name,FactContract with dimensions,Stable text,No,text,Required
+Browser,SubscriptionKey,text,Stable contract UUID,FactContract with dimensions,Stable text,No,text,Unique composite member
+Browser,Frequency,text,Contract charge interval,FactContract with dimensions,Stable text,No,text,Required
+Browser,State,text,Current calendar status including pending cancellation,FactContract with dimensions,Stable text,No,text,Required
+Browser,AnnualCost,decimal,"Active unit price × quantity × periods per year, otherwise zero",FactContract with dimensions,Exact decimal,No,contract currency,Nonnegative
+Browser,Purchased,integer,Active contracted per-seat units,FactContract with dimensions,Whole count,No,seats,Nonnegative
+Browser,Assigned,integer,Open assignments on reporting day,FactContract with dimensions,Whole count,No,seats,Nonnegative
+Browser,Unassigned,integer,Purchased less assigned,FactContract with dimensions,Whole count,No,seats,Nonnegative
+Browser,Recent,integer,Recent positive evidence,FactContract with dimensions,30-day classification,No,seats,Nonnegative
+Browser,Inactive,integer,Full fresh coverage without recent activity,FactContract with dimensions,30-day classification,No,seats,Nonnegative
+Browser,Unknown,integer,No usable observation or incomplete coverage,FactContract with dimensions,30-day classification,No,seats,Nonnegative
+Browser,Stale,integer,Latest observation older than seven days,FactContract with dimensions,30-day classification,No,seats,Nonnegative
+Browser,NewSeats,integer,Assigned inside the evidence window,FactContract with dimensions,30-day classification,No,seats,Nonnegative
+Browser,Departed,integer,Assignments to departed employees,FactContract with dimensions,30-day classification,No,seats,Nonnegative
+Browser,Reserved,integer,Later bookings that limit reduction,FactContract with dimensions,Whole count,No,seats,Nonnegative
+Browser,Eligible,integer,Open units removable at renewal under known terms,FactContract with dimensions,Whole count,No,seats,Nonnegative
+Browser,OpenAnnual,decimal,Annual price of unassigned capacity,FactContract with dimensions,Annual unit rate × open seats,No,contract currency,Nonnegative
+Browser,ReviewAnnual,decimal,Annual value of inactive plus departed assignments,FactContract with dimensions,Annual unit rate × review seats,No,contract currency,Nonnegative
+Browser,EligibleAnnual,decimal,"Estimated annual reduction at renewal, a subset of open cost",FactContract with dimensions,Annual unit rate × eligible seats,No,contract currency,Nonnegative
+ExceptionDemo,Scenario,text,Disposable corruption,Disposable contract copies,Stable text,No,text,Unique composite member
+ExceptionDemo,CheckName,text,Validation rule,Disposable contract copies,Stable text,No,text,Required
+ExceptionDemo,Expected,text,Expected disposition,Disposable contract copies,Stable text,No,text,Required
+ExceptionDemo,Actual,text,Observed disposition,Disposable contract copies,Stable text,No,text,Required
+ExceptionDemo,Outcome,text,Test result,Disposable contract copies,Stable text,No,text,Required

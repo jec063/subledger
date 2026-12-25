@@ -1,0 +1,32 @@
+table DimCurrency
+	lineageTag: 1047dd20-0333-5487-a4cc-c68067fe4b86
+
+	column 'Currency'
+		dataType: string
+		lineageTag: c817d146-6a0c-5882-8af1-7aa1a24250f2
+		summarizeBy: none
+		sourceColumn: Currency
+
+	column 'Decimals'
+		dataType: int64
+		lineageTag: 9e357e83-8816-58c1-bcec-de1d91efd130
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Decimals
+
+	partition DimCurrency = m
+		mode: import
+		source =
+			let
+			    Separator = if Text.Contains(SourceFolder, "\") then "\" else "/",
+			    Raw = if UseCsv then
+			        Table.PromoteHeaders(Csv.Document(File.Contents(SourceFolder & Separator & "csv" & Separator & "DimCurrency.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true])
+			        else Excel.Workbook(File.Contents(SourceFolder & Separator & "SubLedger_Finance_Data.xlsx"), null, true){[Item="DimCurrency",Kind="Table"]}[Data],
+			    Selected = Table.SelectColumns(Raw, {"Currency", "Decimals"}, MissingField.Error),
+			    Cleaned = Table.TransformColumns(Selected, List.Transform(Table.ColumnNames(Selected), (col) => {col, (v) => if v is text then (if Text.Trim(v) = "" then null else Text.Trim(v)) else v})),
+			    Typed = Table.TransformColumnTypes(Cleaned, {{"Currency", type text}, {"Decimals", Int64.Type}}, "en-AU"),
+			    Invalid = Table.SelectRows(Typed, each [Currency] = null or [Decimals] = null or [Currency] = "" or [Decimals] < 0 or not List.Contains({"AUD","USD","NZD","EUR","GBP","CAD","JPY","SGD"},[Currency])),
+			    Checked = if Table.IsEmpty(Invalid) then Typed else error "Invalid or missing DimCurrency field",
+			    UniqueKeys = if Table.RowCount(Checked) = Table.RowCount(Table.Distinct(Checked, {"Currency"})) then Checked else error "Duplicate DimCurrency key"
+			in
+			    UniqueKeys

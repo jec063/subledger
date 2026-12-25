@@ -1,0 +1,102 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "39d0a2e6aaac45746c3a",
+  "position": {
+    "x": 646,
+    "y": 460,
+    "z": 12,
+    "width": 616,
+    "height": 240,
+    "tabOrder": 12
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimSubscription"
+                    }
+                  },
+                  "Property": "Contract"
+                }
+              },
+              "queryRef": "DimSubscription.Contract",
+              "nativeQueryRef": "Contract"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimSubscription"
+                    }
+                  },
+                  "Property": "Frequency"
+                }
+              },
+              "queryRef": "DimSubscription.Frequency",
+              "nativeQueryRef": "Frequency"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Annualized Contract Cost"
+                }
+              },
+              "queryRef": "FactContract.Annualized Contract Cost",
+              "nativeQueryRef": "Annualized Contract Cost"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Expected Renewal Charges"
+                }
+              },
+              "queryRef": "FactContract.Expected Renewal Charges",
+              "nativeQueryRef": "Expected Renewal Charges"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Contract detail and renewal exposure'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

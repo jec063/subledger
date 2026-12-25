@@ -1,0 +1,431 @@
+table FactContract
+	lineageTag: 463f9b3c-9a79-5d13-a254-e2af7e951f26
+
+	measure 'Single reporting scope' = HASONEVALUE(DimSnapshot[SnapshotDate]) && HASONEVALUE(DimOrganization[OrganizationKey])
+		displayFolder: Scope and recurring expenditure
+		lineageTag: eab3a712-d881-5905-b4a4-55c75c47f8c6
+
+	measure 'Money context' = [Single reporting scope] && HASONEVALUE(DimCurrency[Currency])
+		displayFolder: Scope and recurring expenditure
+		lineageTag: ee7ff436-a7ab-578c-b5b8-fffe6337b885
+
+	measure 'Currency guidance' = IF([Money context], SELECTEDVALUE(DimCurrency[Currency]), "Select one currency")
+		displayFolder: Scope and recurring expenditure
+		lineageTag: 2e807850-d2ef-5c28-b40d-61271b38240c
+
+	measure 'Annualized Contract Cost' = IF([Money context], SUM(FactContract[AnnualCost]))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Scope and recurring expenditure
+		lineageTag: 9db5f6bd-8592-5373-a120-c7b1a2966229
+
+	measure 'Monthly Equivalent Cost' = IF([Money context], ROUND(DIVIDE([Annualized Contract Cost], 12), SELECTEDVALUE(DimCurrency[Decimals])))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Scope and recurring expenditure
+		lineageTag: 7f7f32cb-1322-5ff0-b536-0d34c65f2ac4
+
+	measure 'Active Contract Count' = IF([Single reporting scope], CALCULATE(COUNTROWS(FactContract), KEEPFILTERS(FactContract[State] IN {"ACTIVE","CANCELLATION_SCHEDULED"})) + 0)
+		formatString: #,##0
+		displayFolder: Scope and recurring expenditure
+		lineageTag: 7cdb0337-1a7b-5178-ae84-437178e2391a
+
+	measure 'Total Subscription Count' = IF([Single reporting scope], DISTINCTCOUNT(FactContract[SubscriptionKey]) + 0)
+		formatString: #,##0
+		displayFolder: Scope and recurring expenditure
+		lineageTag: 70157c07-48c1-5b1a-98db-00a1867af92d
+
+	measure 'Average Active Contract Cost' = DIVIDE([Annualized Contract Cost], [Active Contract Count])
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Scope and recurring expenditure
+		lineageTag: 5f457603-bd7d-575c-93cd-ff25b5db2a8f
+
+	measure 'Unallocated Annual Cost' = CALCULATE([Annualized Contract Cost], KEEPFILTERS(DimDepartment[DepartmentKey] = "UNALLOCATED"))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Scope and recurring expenditure
+		lineageTag: 3ea2bf21-a961-5b94-a919-36ce92f6bd6e
+
+	measure 'Purchased Seats' = IF([Single reporting scope], SUM(FactContract[Purchased]))
+		formatString: #,##0
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: 7539c38c-26ce-5a84-9ca2-d312816b9aaa
+
+	measure 'Assigned Seats' = IF([Single reporting scope], SUM(FactContract[Assigned]))
+		formatString: #,##0
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: fc9cd65c-9216-5f19-aaae-c7daefc033bc
+
+	measure 'Unassigned Seats' = IF([Single reporting scope], SUM(FactContract[Unassigned]))
+		formatString: #,##0
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: 7d78d624-d980-56e9-81de-a017e4f29235
+
+	measure 'Assignment Utilization %' = DIVIDE([Assigned Seats], [Purchased Seats])
+		formatString: 0.0%
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: d14a529a-b24b-592a-901a-d736ed3accd8
+
+	measure 'Recent Activity Count' = IF([Single reporting scope], SUM(FactContract[Recent]))
+		formatString: #,##0
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: 044b26f3-6945-5aa4-b6e0-bacb0f2dc77f
+
+	measure 'Inactive Review Count' = IF([Single reporting scope], SUM(FactContract[Inactive]))
+		formatString: #,##0
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: 580794e3-4b65-5d48-98a5-e516c966e64f
+
+	measure 'Unknown Usage Count' = IF([Single reporting scope], SUM(FactContract[Unknown]))
+		formatString: #,##0
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: 3e039eff-e862-511b-b3dd-cb22ac9a58ef
+
+	measure 'Stale Evidence Count' = IF([Single reporting scope], SUM(FactContract[Stale]))
+		formatString: #,##0
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: 846a9587-12c9-5298-b996-7d7972ae04a5
+
+	measure 'New Assignment Count' = IF([Single reporting scope], SUM(FactContract[NewSeats]))
+		formatString: #,##0
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: bc8b1929-58b6-5e12-b725-75f5bd94bead
+
+	measure 'Usage Evidence Coverage %' = DIVIDE([Recent Activity Count] + [Inactive Review Count], [Assigned Seats])
+		formatString: 0.0%
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: 8a0c9085-5ab0-5d60-8e8e-6bf55021cd7d
+
+	measure 'Departed Employee Assignment Count' = IF([Single reporting scope], SUM(FactContract[Departed]))
+		formatString: #,##0
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: 9ea82f09-2a54-5900-8de1-cce0cbd95107
+
+	measure 'Average Cost Per Purchased Seat' = DIVIDE(CALCULATE([Annualized Contract Cost], KEEPFILTERS(FactContract[Purchased] > 0)), [Purchased Seats])
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Licence capacity and mutually exclusive evide
+		lineageTag: a9e116b3-7045-5716-ad11-ca6966792aad
+
+	measure 'Unassigned Annualized Cost' = IF([Money context], SUM(FactContract[OpenAnnual]))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Opportunity values overlap
+		lineageTag: 70c9ec4a-bd5f-5962-a59f-196aabc2c327
+
+	measure 'Unassigned Monthly Cost' = IF([Money context], ROUND(DIVIDE([Unassigned Annualized Cost],12), SELECTEDVALUE(DimCurrency[Decimals])))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Opportunity values overlap
+		lineageTag: 10f8a22f-869a-5cd7-a39b-8fc47b20ecfd
+
+	measure 'Review Candidate Cost' = IF([Money context], SUM(FactContract[ReviewAnnual]))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Opportunity values overlap
+		lineageTag: 78a7a122-3ff1-55ac-a613-184486953828
+
+	measure 'Eligible Annualized Reduction' = IF([Money context], SUM(FactContract[EligibleAnnual]))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Opportunity values overlap
+		lineageTag: 957e32ca-62b6-5b6f-8546-e774ac5325c4
+
+	measure 'Eligible Monthly Reduction' = IF([Money context], ROUND(DIVIDE([Eligible Annualized Reduction],12), SELECTEDVALUE(DimCurrency[Decimals])))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Opportunity values overlap
+		lineageTag: 6e6abb7e-2abe-5de9-af0d-967f130ad643
+
+	measure 'Eligible Reduction %' = DIVIDE([Eligible Annualized Reduction], [Annualized Contract Cost])
+		formatString: 0.0%
+		displayFolder: Opportunity values overlap
+		lineageTag: 96f51e66-ada1-5937-9d4e-29e49a83221e
+
+	measure 'Removable Seats' = IF([Single reporting scope], SUM(FactContract[Eligible]))
+		formatString: #,##0
+		displayFolder: Opportunity values overlap
+		lineageTag: 8f90b429-89d2-5955-ac64-5fec70f73363
+
+	measure 'Upcoming Renewal Count' = IF([Single reporting scope], COUNTROWS(FactRenewal) + 0)
+		formatString: #,##0
+		displayFolder: Forecast windows start on the snapshot day an
+		lineageTag: 8e4ae79c-2876-5070-9aec-f921c8f5d900
+
+	measure 'Expected Renewal Charges' = IF([Money context], SUM(FactRenewal[Charge]))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Forecast windows start on the snapshot day an
+		lineageTag: e54d5706-2676-5146-a664-4a310c15c16e
+
+	measure 'Renewals Next 7 Days' = CALCULATE([Upcoming Renewal Count], KEEPFILTERS(DimDate[DaysAhead] < 7))
+		formatString: #,##0
+		displayFolder: Forecast windows start on the snapshot day an
+		lineageTag: 13c179d6-f0e4-5dda-9135-15d3a31c68e4
+
+	measure 'Renewals Next 30 Days' = CALCULATE([Upcoming Renewal Count], KEEPFILTERS(DimDate[DaysAhead] < 30))
+		formatString: #,##0
+		displayFolder: Forecast windows start on the snapshot day an
+		lineageTag: 72e04d70-b34d-55f3-bd4d-4256b182e8e5
+
+	measure 'Renewals Next 90 Days' = CALCULATE([Upcoming Renewal Count], KEEPFILTERS(DimDate[DaysAhead] < 90))
+		formatString: #,##0
+		displayFolder: Forecast windows start on the snapshot day an
+		lineageTag: 47243cdc-5a15-52e4-97c3-a87110570504
+
+	measure 'Vendor Spending Rank' = IF([Money context] && ISINSCOPE(DimVendor[Vendor]), RANKX(ALLSELECTED(DimVendor[Vendor]), [Annualized Contract Cost], , DESC, DENSE))
+		formatString: #,##0
+		displayFolder: Share denominators retain currency and snapsh
+		lineageTag: 90049d1d-9b32-5571-8b40-019e4bff7681
+
+	measure 'Vendor Spending Share %' = DIVIDE([Annualized Contract Cost], CALCULATE([Annualized Contract Cost], REMOVEFILTERS(DimVendor)))
+		formatString: 0.0%
+		displayFolder: Share denominators retain currency and snapsh
+		lineageTag: 1f89e2ad-c77c-5efc-9bdf-820892ceceab
+
+	measure 'Department Spending Share %' = DIVIDE([Annualized Contract Cost], CALCULATE([Annualized Contract Cost], REMOVEFILTERS(DimDepartment)))
+		formatString: 0.0%
+		displayFolder: Share denominators retain currency and snapsh
+		lineageTag: 128989b2-ab22-55b7-9f1b-a500565ff95d
+
+	measure 'Top Vendor Concentration %' = DIVIDE(MAXX(ALLSELECTED(DimVendor[Vendor]),[Annualized Contract Cost]),CALCULATE([Annualized Contract Cost],ALLSELECTED(DimVendor[Vendor])))
+		formatString: 0.0%
+		displayFolder: Share denominators retain currency and snapsh
+		lineageTag: ca976835-cb98-5be9-8443-a9593bc9fd5c
+
+	measure 'Source System Total' = IF([Money context], CALCULATE(MAX(FactControl[SourceValue]), REMOVEFILTERS(FactControl[Scope],FactControl[Metric]), FactControl[Metric]="Annual", FactControl[Scope]="Portfolio"))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Annual tie-out at portfolio grain
+		lineageTag: 43259d76-8bae-577b-8852-481be160112f
+
+	measure 'Analytical Model Total' = CALCULATE([Annualized Contract Cost], REMOVEFILTERS(DimVendor),REMOVEFILTERS(DimDepartment),REMOVEFILTERS(DimSubscription),REMOVEFILTERS(FactContract[State]),REMOVEFILTERS(FactContract[Restriction]))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Annual tie-out at portfolio grain
+		lineageTag: 65043f88-f6d6-5be7-b734-58f3911f33a2
+
+	measure 'Reconciliation Difference' = IF([Money context] && NOT ISBLANK([Source System Total]), COALESCE([Analytical Model Total],0) - [Source System Total])
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Annual tie-out at portfolio grain
+		lineageTag: d2d1ecf0-adac-53e0-90a3-78b3853e3ee6
+
+	measure 'Exception Count' = IF([Money context], CALCULATE(COUNTROWS(FactControl), FactControl[Status]="FAIL") + 0)
+		formatString: #,##0
+		displayFolder: Annual tie-out at portfolio grain
+		lineageTag: 9de81036-36c7-5505-ab39-282a1813e12f
+
+	measure 'Reconciliation Status' = SWITCH(TRUE(), NOT [Money context], "Select one currency", ISBLANK([Reconciliation Difference]), "No annual control", [Exception Count] > 0 || [Reconciliation Difference] <> 0, "Investigate", "Balanced")
+		displayFolder: Annual tie-out at portfolio grain
+		lineageTag: c63264ac-178a-501b-93fd-c2dc44921318
+
+	measure 'Control Source' = IF([Money context] && HASONEVALUE(FactControl[Metric]) && HASONEVALUE(FactControl[Scope]),SELECTEDVALUE(FactControl[SourceValue]))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Annual tie-out at portfolio grain
+		lineageTag: 9502be87-1842-5d7c-b62e-14d9e5911937
+
+	measure 'Control Model' = IF([Money context] && HASONEVALUE(FactControl[Metric]) && HASONEVALUE(FactControl[Scope]),SELECTEDVALUE(FactControl[ModelValue]))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Annual tie-out at portfolio grain
+		lineageTag: 9ad5d6d5-4297-5ba7-9f66-795ca3a78a60
+
+	measure 'Control Variance' = IF([Money context] && HASONEVALUE(FactControl[Metric]) && HASONEVALUE(FactControl[Scope]),SELECTEDVALUE(FactControl[Difference]))
+		formatString: #,##0.00;(#,##0.00);0.00
+		displayFolder: Annual tie-out at portfolio grain
+		lineageTag: 4688a58d-1d99-5add-b6ed-44918884859a
+
+	column 'OrganizationKey'
+		dataType: string
+		lineageTag: decc62ec-f49f-5e6e-b7f9-b1d0ed376fa5
+		isHidden
+		summarizeBy: none
+		sourceColumn: OrganizationKey
+
+	column 'SnapshotDate'
+		dataType: dateTime
+		lineageTag: d88fd6bb-b956-5278-b703-4e71564eaefe
+		formatString: yyyy-MM-dd
+		summarizeBy: none
+		sourceColumn: SnapshotDate
+
+	column 'Currency'
+		dataType: string
+		lineageTag: 7da091f7-5b71-5028-a9c3-119108e56654
+		summarizeBy: none
+		sourceColumn: Currency
+
+	column 'SubscriptionKey'
+		dataType: string
+		lineageTag: 3657f97d-e8a4-594f-b8c7-5bbfd4146eff
+		isHidden
+		summarizeBy: none
+		sourceColumn: SubscriptionKey
+
+	column 'VendorKey'
+		dataType: string
+		lineageTag: 87c9bca1-2225-5d6e-af0a-f3a35b5000b0
+		isHidden
+		summarizeBy: none
+		sourceColumn: VendorKey
+
+	column 'DepartmentKey'
+		dataType: string
+		lineageTag: 13d8ebdf-7abb-5e20-b09b-eec8a076e4eb
+		isHidden
+		summarizeBy: none
+		sourceColumn: DepartmentKey
+
+	column 'State'
+		dataType: string
+		lineageTag: 1907937c-0297-54b6-bf23-797320156ec6
+		summarizeBy: none
+		sourceColumn: State
+
+	column 'Quantity'
+		dataType: int64
+		lineageTag: 2f9de10f-3bd6-5ca5-8b5c-1c4b6c6be497
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column 'UnitPrice'
+		dataType: decimal
+		lineageTag: 089d3376-d4f8-5e4c-9eae-17dc5feefd45
+		formatString: #,##0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: UnitPrice
+
+	column 'AnnualCost'
+		dataType: decimal
+		lineageTag: 9b6df402-c8c0-57f1-be0b-ca0f38322f35
+		formatString: #,##0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: AnnualCost
+
+	column 'Purchased'
+		dataType: int64
+		lineageTag: 8d5f9d09-20a1-51bc-93d7-3858ab306227
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Purchased
+
+	column 'Assigned'
+		dataType: int64
+		lineageTag: ffbfdeca-a284-5705-82b0-3aea5cac16cc
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Assigned
+
+	column 'Unassigned'
+		dataType: int64
+		lineageTag: d9a159cb-1cbe-5f24-a177-b381b6958cd0
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Unassigned
+
+	column 'Recent'
+		dataType: int64
+		lineageTag: 540c0451-1af5-586d-816f-e41746301527
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Recent
+
+	column 'Inactive'
+		dataType: int64
+		lineageTag: 27e8d875-2936-5e2b-abdc-e2e244c3e9c9
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Inactive
+
+	column 'Unknown'
+		dataType: int64
+		lineageTag: ca080bf4-6f0e-54cc-b468-e529925d542c
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Unknown
+
+	column 'Stale'
+		dataType: int64
+		lineageTag: bc2a8a11-8557-5746-904d-d3fb22e16c69
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Stale
+
+	column 'NewSeats'
+		dataType: int64
+		lineageTag: 9944d1ad-29b8-533d-85b1-ea14a120db21
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: NewSeats
+
+	column 'Departed'
+		dataType: int64
+		lineageTag: bdd4224a-aa05-5e17-9a1c-9a8b6874c824
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Departed
+
+	column 'Reserved'
+		dataType: int64
+		lineageTag: f287a31a-bf93-55db-b010-8275adbd89dc
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Reserved
+
+	column 'Eligible'
+		dataType: int64
+		lineageTag: 8e31fca9-99e0-5cbc-9adb-a26df25700fb
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Eligible
+
+	column 'MinimumSeats'
+		dataType: int64
+		lineageTag: 014fde43-d1dc-5e78-9b4e-82256dc6e6c4
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: MinimumSeats
+
+	column 'Restriction'
+		dataType: string
+		lineageTag: aa450be0-89f0-57e9-9d05-dad53caba672
+		summarizeBy: none
+		sourceColumn: Restriction
+
+	column 'OpenAnnual'
+		dataType: decimal
+		lineageTag: dcaa6271-9794-5fd1-9be6-42f8d4eb61c6
+		formatString: #,##0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: OpenAnnual
+
+	column 'ReviewAnnual'
+		dataType: decimal
+		lineageTag: 5c5e88a5-4a87-520f-9559-056ee55d2905
+		formatString: #,##0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: ReviewAnnual
+
+	column 'EligibleAnnual'
+		dataType: decimal
+		lineageTag: 2803a759-23be-59f5-af64-e3b261e004a5
+		formatString: #,##0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: EligibleAnnual
+
+	column 'CapacityBand'
+		dataType: string
+		lineageTag: fdcd79a8-5425-5a90-806b-fa1e268aeaf9
+		summarizeBy: none
+		sourceColumn: CapacityBand
+
+	partition FactContract = m
+		mode: import
+		source =
+			let
+			    Separator = if Text.Contains(SourceFolder, "\") then "\" else "/",
+			    Raw = if UseCsv then
+			        Table.PromoteHeaders(Csv.Document(File.Contents(SourceFolder & Separator & "csv" & Separator & "FactContract.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true])
+			        else Excel.Workbook(File.Contents(SourceFolder & Separator & "SubLedger_Finance_Data.xlsx"), null, true){[Item="FactContract",Kind="Table"]}[Data],
+			    Selected = Table.SelectColumns(Raw, {"OrganizationKey", "SnapshotDate", "Currency", "SubscriptionKey", "VendorKey", "DepartmentKey", "State", "Quantity", "UnitPrice", "AnnualCost", "Purchased", "Assigned", "Unassigned", "Recent", "Inactive", "Unknown", "Stale", "NewSeats", "Departed", "Reserved", "Eligible", "MinimumSeats", "Restriction", "OpenAnnual", "ReviewAnnual", "EligibleAnnual"}, MissingField.Error),
+			    Cleaned = Table.TransformColumns(Selected, List.Transform(Table.ColumnNames(Selected), (col) => {col, (v) => if v is text then (if Text.Trim(v) = "" then null else Text.Trim(v)) else v})),
+			    Typed = Table.TransformColumnTypes(Cleaned, {{"OrganizationKey", type text}, {"SnapshotDate", type date}, {"Currency", type text}, {"SubscriptionKey", type text}, {"VendorKey", type text}, {"DepartmentKey", type text}, {"State", type text}, {"Quantity", Int64.Type}, {"UnitPrice", Currency.Type}, {"AnnualCost", Currency.Type}, {"Purchased", Int64.Type}, {"Assigned", Int64.Type}, {"Unassigned", Int64.Type}, {"Recent", Int64.Type}, {"Inactive", Int64.Type}, {"Unknown", Int64.Type}, {"Stale", Int64.Type}, {"NewSeats", Int64.Type}, {"Departed", Int64.Type}, {"Reserved", Int64.Type}, {"Eligible", Int64.Type}, {"MinimumSeats", Int64.Type}, {"Restriction", type text}, {"OpenAnnual", Currency.Type}, {"ReviewAnnual", Currency.Type}, {"EligibleAnnual", Currency.Type}}, "en-AU"),
+			    Invalid = Table.SelectRows(Typed, each [OrganizationKey] = null or [SnapshotDate] = null or [Currency] = null or [SubscriptionKey] = null or [VendorKey] = null or [DepartmentKey] = null or [State] = null or [Quantity] = null or [UnitPrice] = null or [AnnualCost] = null or [Purchased] = null or [Assigned] = null or [Unassigned] = null or [Recent] = null or [Inactive] = null or [Unknown] = null or [Stale] = null or [NewSeats] = null or [Departed] = null or [Reserved] = null or [Eligible] = null or [Restriction] = null or [OpenAnnual] = null or [ReviewAnnual] = null or [EligibleAnnual] = null or [OrganizationKey] = "" or [Currency] = "" or [SubscriptionKey] = "" or [VendorKey] = "" or [DepartmentKey] = "" or [State] = "" or [Restriction] = "" or [Quantity] < 0 or [UnitPrice] < 0 or [AnnualCost] < 0 or [Purchased] < 0 or [Assigned] < 0 or [Unassigned] < 0 or [Recent] < 0 or [Inactive] < 0 or [Unknown] < 0 or [Stale] < 0 or [NewSeats] < 0 or [Departed] < 0 or [Reserved] < 0 or [Eligible] < 0 or [MinimumSeats] < 0 or [OpenAnnual] < 0 or [ReviewAnnual] < 0 or [EligibleAnnual] < 0 or not List.Contains({"AUD","USD","NZD","EUR","GBP","CAD","JPY","SGD"},[Currency]) or [Purchased] <> [Assigned] + [Unassigned] or [Eligible] > [Unassigned]),
+			    Checked = if Table.IsEmpty(Invalid) then Typed else error "Invalid or missing FactContract field",
+			    UniqueKeys = if Table.RowCount(Checked) = Table.RowCount(Table.Distinct(Checked, {"SnapshotDate", "SubscriptionKey"})) then Checked else error "Duplicate FactContract key",
+			    Classified = Table.AddColumn(UniqueKeys, "CapacityBand", each if [Purchased] = 0 then "Outside inventory" else if [Unassigned] = 0 then "Fully assigned" else if [Eligible] > 0 then "Eligible at renewal" else "Open with restrictions", type text)
+			in
+			    Classified

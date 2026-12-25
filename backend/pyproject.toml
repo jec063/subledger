@@ -21,6 +21,8 @@ dev = [
     "ruff<1",
     "mypy>=1.14,<2",
     "httpx2>=2.18.1",
+    "openpyxl>=3.1,<4",
+    "types-openpyxl>=3.1.5.20261223",
 ]
 
 [tool.ruff.lint]
@@ -31,5 +33,5 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".",".."]
 testpaths = ["tests"]

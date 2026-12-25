@@ -1,0 +1,144 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "dae4bc3f9cf368d20f9d",
+  "position": {
+    "x": 18,
+    "y": 468,
+    "z": 12,
+    "width": 1244,
+    "height": 232,
+    "tabOrder": 12
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimSubscription"
+                    }
+                  },
+                  "Property": "Contract"
+                }
+              },
+              "queryRef": "DimSubscription.Contract",
+              "nativeQueryRef": "Contract"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Restriction"
+                }
+              },
+              "queryRef": "FactContract.Restriction",
+              "nativeQueryRef": "Restriction"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "MinimumSeats"
+                }
+              },
+              "queryRef": "FactContract.MinimumSeats",
+              "nativeQueryRef": "MinimumSeats"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Unassigned Seats"
+                }
+              },
+              "queryRef": "FactContract.Unassigned Seats",
+              "nativeQueryRef": "Unassigned Seats"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Removable Seats"
+                }
+              },
+              "queryRef": "FactContract.Removable Seats",
+              "nativeQueryRef": "Removable Seats"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Unassigned Monthly Cost"
+                }
+              },
+              "queryRef": "FactContract.Unassigned Monthly Cost",
+              "nativeQueryRef": "Unassigned Monthly Cost"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Eligible Annualized Reduction"
+                }
+              },
+              "queryRef": "FactContract.Eligible Annualized Reduction",
+              "nativeQueryRef": "Eligible Annualized Reduction"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Renewal constraints \u00b7 eligible value is part of open capacity'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

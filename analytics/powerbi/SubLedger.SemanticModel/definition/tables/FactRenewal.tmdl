@@ -1,0 +1,75 @@
+table FactRenewal
+	lineageTag: 0fefe9ae-f808-5fbe-8442-248353efc9d9
+
+	column 'OrganizationKey'
+		dataType: string
+		lineageTag: dce7fc84-b44c-5b0d-83a2-46e6836cb7ed
+		isHidden
+		summarizeBy: none
+		sourceColumn: OrganizationKey
+
+	column 'SnapshotDate'
+		dataType: dateTime
+		lineageTag: 39f542c3-e7d4-5cc1-a899-37fadc07b444
+		formatString: yyyy-MM-dd
+		summarizeBy: none
+		sourceColumn: SnapshotDate
+
+	column 'Currency'
+		dataType: string
+		lineageTag: b1248f55-6c5b-520c-bff4-f481c051a81e
+		summarizeBy: none
+		sourceColumn: Currency
+
+	column 'SubscriptionKey'
+		dataType: string
+		lineageTag: 54bf9fb0-8c07-5671-803c-70e709a9d786
+		isHidden
+		summarizeBy: none
+		sourceColumn: SubscriptionKey
+
+	column 'VendorKey'
+		dataType: string
+		lineageTag: db9306a2-91f9-589e-ab30-90035959c65f
+		isHidden
+		summarizeBy: none
+		sourceColumn: VendorKey
+
+	column 'DepartmentKey'
+		dataType: string
+		lineageTag: afb9c08c-0d41-5d41-9a84-44a80c424560
+		isHidden
+		summarizeBy: none
+		sourceColumn: DepartmentKey
+
+	column 'DueDate'
+		dataType: dateTime
+		lineageTag: 07e2bb1a-5731-52ba-a19d-aa18bd20e2f6
+		formatString: yyyy-MM-dd
+		summarizeBy: none
+		sourceColumn: DueDate
+
+	column 'Charge'
+		dataType: decimal
+		lineageTag: 8eef19d3-cf41-55fb-9675-b18673f22411
+		formatString: #,##0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: Charge
+
+	partition FactRenewal = m
+		mode: import
+		source =
+			let
+			    Separator = if Text.Contains(SourceFolder, "\") then "\" else "/",
+			    Raw = if UseCsv then
+			        Table.PromoteHeaders(Csv.Document(File.Contents(SourceFolder & Separator & "csv" & Separator & "FactRenewal.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true])
+			        else Excel.Workbook(File.Contents(SourceFolder & Separator & "SubLedger_Finance_Data.xlsx"), null, true){[Item="FactRenewal",Kind="Table"]}[Data],
+			    Selected = Table.SelectColumns(Raw, {"OrganizationKey", "SnapshotDate", "Currency", "SubscriptionKey", "VendorKey", "DepartmentKey", "DueDate", "Charge"}, MissingField.Error),
+			    Cleaned = Table.TransformColumns(Selected, List.Transform(Table.ColumnNames(Selected), (col) => {col, (v) => if v is text then (if Text.Trim(v) = "" then null else Text.Trim(v)) else v})),
+			    Typed = Table.TransformColumnTypes(Cleaned, {{"OrganizationKey", type text}, {"SnapshotDate", type date}, {"Currency", type text}, {"SubscriptionKey", type text}, {"VendorKey", type text}, {"DepartmentKey", type text}, {"DueDate", type date}, {"Charge", Currency.Type}}, "en-AU"),
+			    Invalid = Table.SelectRows(Typed, each [OrganizationKey] = null or [SnapshotDate] = null or [Currency] = null or [SubscriptionKey] = null or [VendorKey] = null or [DepartmentKey] = null or [DueDate] = null or [Charge] = null or [OrganizationKey] = "" or [Currency] = "" or [SubscriptionKey] = "" or [VendorKey] = "" or [DepartmentKey] = "" or [Charge] < 0 or not List.Contains({"AUD","USD","NZD","EUR","GBP","CAD","JPY","SGD"},[Currency])),
+			    Checked = if Table.IsEmpty(Invalid) then Typed else error "Invalid or missing FactRenewal field",
+			    UniqueKeys = if Table.RowCount(Checked) = Table.RowCount(Table.Distinct(Checked, {"SubscriptionKey", "DueDate"})) then Checked else error "Duplicate FactRenewal key"
+			in
+			    UniqueKeys

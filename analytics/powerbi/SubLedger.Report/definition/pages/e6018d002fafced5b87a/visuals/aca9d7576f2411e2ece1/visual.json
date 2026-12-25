@@ -1,0 +1,102 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "aca9d7576f2411e2ece1",
+  "position": {
+    "x": 630,
+    "y": 220,
+    "z": 11,
+    "width": 632,
+    "height": 236,
+    "tabOrder": 11
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimSubscription"
+                    }
+                  },
+                  "Property": "Contract"
+                }
+              },
+              "queryRef": "DimSubscription.Contract",
+              "nativeQueryRef": "Contract"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Inactive Review Count"
+                }
+              },
+              "queryRef": "FactContract.Inactive Review Count",
+              "nativeQueryRef": "Inactive Review Count"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Departed Employee Assignment Count"
+                }
+              },
+              "queryRef": "FactContract.Departed Employee Assignment Count",
+              "nativeQueryRef": "Departed Employee Assignment Count"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactContract"
+                    }
+                  },
+                  "Property": "Unknown Usage Count"
+                }
+              },
+              "queryRef": "FactContract.Unknown Usage Count",
+              "nativeQueryRef": "Unknown Usage Count"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Assigned seats for review \u00b7 no automatic savings'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

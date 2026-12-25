@@ -1,0 +1,79 @@
+relationship f480703a-73a1-52dc-9c33-b10afd2b7f64
+	fromColumn: FactContract.'OrganizationKey'
+	toColumn: DimOrganization.'OrganizationKey'
+	crossFilteringBehavior: oneDirection
+
+relationship 0db120bb-144f-52ae-accb-2b791cb3c5e2
+	fromColumn: FactContract.'SnapshotDate'
+	toColumn: DimSnapshot.'SnapshotDate'
+	crossFilteringBehavior: oneDirection
+
+relationship 1f8f21e2-fe45-5c8e-9e85-dea997d16df3
+	fromColumn: FactContract.'Currency'
+	toColumn: DimCurrency.'Currency'
+	crossFilteringBehavior: oneDirection
+
+relationship 6c16c619-23d7-52ca-a224-c65c93f91129
+	fromColumn: FactContract.'SubscriptionKey'
+	toColumn: DimSubscription.'SubscriptionKey'
+	crossFilteringBehavior: oneDirection
+
+relationship 891d5b4e-c8cc-5db9-a9e2-886f4cbeb2d3
+	fromColumn: FactContract.'VendorKey'
+	toColumn: DimVendor.'VendorKey'
+	crossFilteringBehavior: oneDirection
+
+relationship 383e336d-8aac-5188-a121-2db60e3597a6
+	fromColumn: FactContract.'DepartmentKey'
+	toColumn: DimDepartment.'DepartmentKey'
+	crossFilteringBehavior: oneDirection
+
+relationship 77bbb0d7-c89d-5f50-975e-e7c0abc8e015
+	fromColumn: FactRenewal.'OrganizationKey'
+	toColumn: DimOrganization.'OrganizationKey'
+	crossFilteringBehavior: oneDirection
+
+relationship cb30f2bf-7f5f-5e0f-8e46-33c94766ae57
+	fromColumn: FactRenewal.'SnapshotDate'
+	toColumn: DimSnapshot.'SnapshotDate'
+	crossFilteringBehavior: oneDirection
+
+relationship 3fb14017-5570-5d8d-93dd-aab067d8a467
+	fromColumn: FactRenewal.'Currency'
+	toColumn: DimCurrency.'Currency'
+	crossFilteringBehavior: oneDirection
+
+relationship af4587ef-00d5-56f1-a71b-8b7d82db2cb9
+	fromColumn: FactRenewal.'SubscriptionKey'
+	toColumn: DimSubscription.'SubscriptionKey'
+	crossFilteringBehavior: oneDirection
+
+relationship 484b3b35-e55c-508b-bd99-269cb1abed4f
+	fromColumn: FactRenewal.'VendorKey'
+	toColumn: DimVendor.'VendorKey'
+	crossFilteringBehavior: oneDirection
+
+relationship 467b095a-9525-58f0-944b-386392061d57
+	fromColumn: FactRenewal.'DepartmentKey'
+	toColumn: DimDepartment.'DepartmentKey'
+	crossFilteringBehavior: oneDirection
+
+relationship cb7b6d0f-cc74-5906-b109-5a11e7744980
+	fromColumn: FactRenewal.'DueDate'
+	toColumn: DimDate.'DueDate'
+	crossFilteringBehavior: oneDirection
+
+relationship 15089f4e-d8e7-50fb-bcaa-659cb6693386
+	fromColumn: FactControl.'OrganizationKey'
+	toColumn: DimOrganization.'OrganizationKey'
+	crossFilteringBehavior: oneDirection
+
+relationship 030d561c-32d5-5bc1-b9a2-7d0bbcdf9eb2
+	fromColumn: FactControl.'SnapshotDate'
+	toColumn: DimSnapshot.'SnapshotDate'
+	crossFilteringBehavior: oneDirection
+
+relationship def21bc8-11a0-5d28-9a07-9cd832fd117f
+	fromColumn: FactControl.'Currency'
+	toColumn: DimCurrency.'Currency'
+	crossFilteringBehavior: oneDirection

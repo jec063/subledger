@@ -1,0 +1,101 @@
+table FactControl
+	lineageTag: 3b7d11c8-8ac3-58f3-8a55-474422f3af49
+
+	column 'OrganizationKey'
+		dataType: string
+		lineageTag: 2bf05ac5-cc50-54c3-b5b3-d874a7d61f2b
+		isHidden
+		summarizeBy: none
+		sourceColumn: OrganizationKey
+
+	column 'Organization'
+		dataType: string
+		lineageTag: 8fab4d94-e022-570f-95ee-66a06a10c62d
+		summarizeBy: none
+		sourceColumn: Organization
+
+	column 'SnapshotDate'
+		dataType: dateTime
+		lineageTag: 09ef892d-79cf-5da5-8f8c-c80f477f5b49
+		formatString: yyyy-MM-dd
+		summarizeBy: none
+		sourceColumn: SnapshotDate
+
+	column 'Currency'
+		dataType: string
+		lineageTag: 47ba88ae-20e5-598b-bb68-c84807f80606
+		summarizeBy: none
+		sourceColumn: Currency
+
+	column 'Metric'
+		dataType: string
+		lineageTag: 1e55be0c-b96e-55be-a7d1-cf4c4667ddc2
+		summarizeBy: none
+		sourceColumn: Metric
+
+	column 'Scope'
+		dataType: string
+		lineageTag: 41234c29-4cdd-5524-a913-89200e8a2a10
+		summarizeBy: none
+		sourceColumn: Scope
+
+	column 'SourceValue'
+		dataType: decimal
+		lineageTag: fccb798c-6755-59e9-95b3-fb0b09004ab9
+		formatString: #,##0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: SourceValue
+
+	column 'ModelValue'
+		dataType: decimal
+		lineageTag: ac9d2356-fcad-5ddf-abd4-8d6fcd925a84
+		formatString: #,##0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: ModelValue
+
+	column 'Difference'
+		dataType: decimal
+		lineageTag: 48b037aa-231e-5579-acd8-f1b3f2a76022
+		formatString: #,##0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: Difference
+
+	column 'Tolerance'
+		dataType: decimal
+		lineageTag: 6ae7aa3f-b4e8-50c6-9de9-165e06e72e43
+		formatString: #,##0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: Tolerance
+
+	column 'Status'
+		dataType: string
+		lineageTag: 2fd41b41-9e7d-50fd-b08c-3e04be4d783f
+		summarizeBy: none
+		sourceColumn: Status
+
+	column 'Explanation'
+		dataType: string
+		lineageTag: f12f51ac-5f02-563d-9f11-19733e30df28
+		summarizeBy: none
+		sourceColumn: Explanation
+
+	partition FactControl = m
+		mode: import
+		source =
+			let
+			    Separator = if Text.Contains(SourceFolder, "\") then "\" else "/",
+			    Raw = if UseCsv then
+			        Table.PromoteHeaders(Csv.Document(File.Contents(SourceFolder & Separator & "csv" & Separator & "FactControl.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true])
+			        else Excel.Workbook(File.Contents(SourceFolder & Separator & "SubLedger_Finance_Data.xlsx"), null, true){[Item="FactControl",Kind="Table"]}[Data],
+			    Selected = Table.SelectColumns(Raw, {"OrganizationKey", "Organization", "SnapshotDate", "Currency", "Metric", "Scope", "SourceValue", "ModelValue", "Difference", "Tolerance", "Status", "Explanation"}, MissingField.Error),
+			    Cleaned = Table.TransformColumns(Selected, List.Transform(Table.ColumnNames(Selected), (col) => {col, (v) => if v is text then (if Text.Trim(v) = "" then null else Text.Trim(v)) else v})),
+			    Typed = Table.TransformColumnTypes(Cleaned, {{"OrganizationKey", type text}, {"Organization", type text}, {"SnapshotDate", type date}, {"Currency", type text}, {"Metric", type text}, {"Scope", type text}, {"SourceValue", Currency.Type}, {"ModelValue", Currency.Type}, {"Difference", Currency.Type}, {"Tolerance", Currency.Type}, {"Status", type text}, {"Explanation", type text}}, "en-AU"),
+			    Invalid = Table.SelectRows(Typed, each [OrganizationKey] = null or [Organization] = null or [SnapshotDate] = null or [Currency] = null or [Metric] = null or [Scope] = null or [SourceValue] = null or [ModelValue] = null or [Difference] = null or [Tolerance] = null or [Status] = null or [Explanation] = null or [OrganizationKey] = "" or [Organization] = "" or [Currency] = "" or [Metric] = "" or [Scope] = "" or [Status] = "" or [Explanation] = "" or [SourceValue] < 0 or [ModelValue] < 0 or [Tolerance] < 0 or not List.Contains({"AUD","USD","NZD","EUR","GBP","CAD","JPY","SGD"},[Currency])),
+			    Checked = if Table.IsEmpty(Invalid) then Typed else error "Invalid or missing FactControl field",
+			    UniqueKeys = if Table.RowCount(Checked) = Table.RowCount(Table.Distinct(Checked, {"Currency", "Metric", "Scope"})) then Checked else error "Duplicate FactControl key"
+			in
+			    UniqueKeys

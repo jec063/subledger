@@ -1,0 +1,10 @@
+Scenario,CheckName,Expected,Actual,Outcome
+Duplicate contract,Duplicate key,Rejected,Rejected,PASS
+Missing vendor,Missing VendorKey,Rejected,Rejected,PASS
+Wrong quantity,Price or quantity,Rejected,Rejected,PASS
+Wrong price,Price or quantity,Rejected,Rejected,PASS
+Missing department,Missing DepartmentKey,Rejected,Rejected,PASS
+Invalid currency,Missing Currency,Rejected,Rejected,PASS
+Wrong renewal,Renewal mismatch,Rejected,Rejected,PASS
+Balanced repricing,Source differences,Rejected,Rejected,PASS
+Dropped allocation,Source differences,Rejected,Rejected,PASS
