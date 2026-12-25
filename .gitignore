@@ -25,3 +25,7 @@ node_modules/
 /frontend/node_modules
 playwright-report/
 test-results/
+
+/analytics/output*/
+**/.pbi/
+*.pbix
