@@ -1,0 +1,12 @@
+Organization,SnapshotDate,Currency,Vendor,Department,Contract,SubscriptionKey,Frequency,State,AnnualCost,Purchased,Assigned,Unassigned,Recent,Inactive,Unknown,Stale,NewSeats,Departed,Reserved,Eligible,OpenAnnual,ReviewAnnual,EligibleAnnual
+Harbour Analytics,2027-01-01,AUD,Microsoft 365,Operations,Microsoft 365 Office,165a00b0-ad33-5122-8d91-47d75ca6275a,SEMIANNUAL,ACTIVE,4320,24,19,5,6,5,4,2,1,1,0,5,900,1080,900
+Harbour Analytics,2027-01-01,AUD,Slack,Sales,Slack Temporary,1d55cc93-13d1-5b72-b65f-6763c6840ca4,MONTHLY,CANCELLED,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Harbour Analytics,2027-01-01,AUD,Figma,Marketing,Figma Design,26f978c9-1c28-5e57-bdff-89a3fca39f09,ANNUAL,ACTIVE,300,3,2,1,1,1,0,0,0,0,0,0,100,100,0
+Harbour Analytics,2027-01-01,AUD,Zoom,Sales,Zoom Meetings,2abbd586-e8e1-5d62-95fd-9f1ec1f970bf,QUARTERLY,ACTIVE,2400,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Harbour Analytics,2027-01-01,AUD,Notion,Unallocated,Notion Wiki,3bb2e72a-bf50-58ee-9bd7-67b7d4fcbe27,ANNUAL,ACTIVE,1200,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Harbour Analytics,2027-01-01,AUD,Dropbox,Finance,Dropbox Backup,596ac965-ac72-54ca-9add-41a02295b9ec,ANNUAL,ACTIVE,400,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Harbour Analytics,2027-01-01,AUD,Slack,Engineering,Slack Collaboration,6e2dbe7f-5ef4-5d65-a6fc-43ccfa7df812,MONTHLY,ACTIVE,4797.60,20,16,4,6,4,3,1,1,1,0,2,959.52,1199.40,479.76
+Harbour Analytics,2027-01-01,AUD,Zoom,Human Resources,Zoom Webinars,88c9232d-53ec-5251-b66b-b9772c266128,MONTHLY,CANCELLATION_SCHEDULED,960,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Harbour Analytics,2027-01-01,AUD,Notion,Finance,Notion Archive,a3b8117a-1aa3-5b86-b064-06c006d1d605,MONTHLY,EXPIRED,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Harbour Analytics,2027-01-01,AUD,Salesforce,Sales,Salesforce CRM,a4ae3e52-0bc2-5cf7-90b1-21f935e475ce,MONTHLY,ACTIVE,9720,6,6,0,2,1,1,0,1,1,0,0,0,3240,0
+Harbour Analytics,2027-01-01,AUD,Jira,Engineering,Jira Agile,d21d048a-0e00-5f0a-b142-89e1c01f96d5,MONTHLY,ACTIVE,0,5,4,1,2,1,0,0,0,1,0,0,0,0,0

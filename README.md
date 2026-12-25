@@ -12,6 +12,12 @@ The 1 January 2027 Harbour demo has 57 assignments across 70 purchased seats. It
 
 **Local development only.** Use synthetic data, keep the loopback binding and never forward this service publicly. Anyone with Docker or database access is a trusted identity operator.
 
+## Financial analytics and Power BI
+
+[Finance reporting pipeline](analytics/README.md) · [Mac import guide](analytics/docs/mac.md) · [Power BI project](analytics/powerbi) · [Reconciliation workbook](analytics/sample-data/SubLedger_Reconciliation.xlsx)
+
+The read-only export reconciles annualized expenditure, calendar renewals, department allocations and seat opportunities by currency. The Harbour sample passed 69 checks and detected nine disposable discrepancies. Six report pages are supplied as Power BI project source. Microsoft libraries parsed the model and queries offline. Native refresh, DAX execution and rendering remain unverified.
+
 ## Start from a fresh checkout
 
 Requires Docker Compose v2 with BuildKit, OpenSSL, Bash, curl and jq.

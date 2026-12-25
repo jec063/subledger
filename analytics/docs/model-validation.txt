@@ -1,0 +1,26 @@
+Offline source checks only. No DAX or M evaluation and no Power BI rendering.
+TMDL loaded with Microsoft.AnalysisServices.Tabular 19.120.4.0
+10 tables, 16 relationships, 2 parameters, 45 measures
+DimOrganization 3 columns 1 partitions
+DimSnapshot 2 columns 1 partitions
+DimCurrency 2 columns 1 partitions
+DimVendor 2 columns 1 partitions
+DimDepartment 2 columns 1 partitions
+DimSubscription 9 columns 1 partitions
+DimDate 3 columns 1 partitions
+FactContract 27 columns 1 partitions
+FactRenewal 8 columns 1 partitions
+FactControl 12 columns 1 partitions
+84 project and theme JSON files passed Microsoft schemas
+DimCurrency.m Parse Ok 
+DimDate.m Parse Ok 
+DimDepartment.m Parse Ok 
+DimOrganization.m Parse Ok 
+DimSnapshot.m Parse Ok 
+DimSubscription.m Parse Ok 
+DimVendor.m Parse Ok 
+FactContract.m Parse Ok 
+FactControl.m Parse Ok 
+FactRenewal.m Parse Ok 
+SourceFolder.m Parse Ok 
+UseCsv.m Parse Ok 
