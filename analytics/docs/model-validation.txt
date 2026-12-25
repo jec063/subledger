@@ -12,15 +12,15 @@ FactContract 27 columns 1 partitions
 FactRenewal 8 columns 1 partitions
 FactControl 12 columns 1 partitions
 84 project and theme JSON files passed Microsoft schemas
-DimCurrency.m Parse Ok 
-DimDate.m Parse Ok 
-DimDepartment.m Parse Ok 
-DimOrganization.m Parse Ok 
-DimSnapshot.m Parse Ok 
-DimSubscription.m Parse Ok 
-DimVendor.m Parse Ok 
-FactContract.m Parse Ok 
-FactControl.m Parse Ok 
-FactRenewal.m Parse Ok 
-SourceFolder.m Parse Ok 
-UseCsv.m Parse Ok 
+DimCurrency.m Parse Ok
+DimDate.m Parse Ok
+DimDepartment.m Parse Ok
+DimOrganization.m Parse Ok
+DimSnapshot.m Parse Ok
+DimSubscription.m Parse Ok
+DimVendor.m Parse Ok
+FactContract.m Parse Ok
+FactControl.m Parse Ok
+FactRenewal.m Parse Ok
+SourceFolder.m Parse Ok
+UseCsv.m Parse Ok

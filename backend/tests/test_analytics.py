@@ -146,3 +146,42 @@ def test_window_and_contract_boundaries(db: Session) -> None:
             assert sum(r["Charge"] for r in due if r["Currency"] == p.currency) == D(
                 p.amount
             )
+
+
+def test_project_bindings_and_query_copies() -> None:
+    """Catch drift in report field references without pretending to run Power BI."""
+    import json
+    import re
+
+    from analytics.schema import MODEL, ROOT
+
+    project = ROOT / "powerbi"
+    model = project / "SubLedger.SemanticModel" / "definition"
+    report = project / "SubLedger.Report" / "definition"
+    tables = {name: (model / "tables" / f"{name}.tmdl").read_text() for name in MODEL}
+    for name, table in tables.items():
+        source = (project / "power-query" / f"{name}.m").read_text().strip()
+        assert source == table.split("source =\n")[-1].replace("\t\t\t", "").strip()
+    for line in (project / "measures" / "Finance.dax").read_text().splitlines():
+        if line and not line.startswith("//"):
+            measure, expression = line.split(" = ", 1)
+            assert f"measure '{measure}' = {expression}\n" in tables["FactContract"]
+    pages = json.loads((report / "pages/pages.json").read_text())["pageOrder"]
+    assert len(set(pages)) == 6
+    for page in pages:
+        visuals = list((report / "pages" / page).glob("visuals/*/visual.json"))
+        assert visuals
+        for path in visuals:
+            visual = json.loads(path.read_text())
+            pos = visual["position"]
+            assert (
+                0 <= pos["x"] <= 1280 - pos["width"]
+                and 0 <= pos["y"] <= 720 - pos["height"]
+            )
+            for role in visual["visual"]["query"]["queryState"].values():
+                for projection in role["projections"]:
+                    ((kind, field),) = projection["field"].items()
+                    table = tables[field["Expression"]["SourceRef"]["Entity"]]
+                    assert re.search(
+                        rf"\b{kind.lower()} '{re.escape(field['Property'])}'", table
+                    )
