@@ -42,6 +42,11 @@ jobs:
           uv run --locked python -m app.seed --reference-date 2027-01-01
           uv run --locked python -m app.seed --reference-date 2027-01-01
       - run: uv run --locked pytest -v -ra
+      - name: Exercise ERP reader fixtures and PostgreSQL controls
+        run: |
+          uv run --locked ruff check ../erp
+          uv run --locked ruff format --check ../erp
+          PYTHONPATH=.. ERP_TEST_DSN="${DATABASE_URL/+psycopg/}" uv run --locked pytest -q ../erp/tests
       - name: Smoke test default Compose stack
         working-directory: .
         run: |
