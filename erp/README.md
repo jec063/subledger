@@ -10,7 +10,7 @@ Harbour Analytics is a fictional Australian company. The January–June 2027 exe
 
 The [support plan](https://github.com/frappe/erpnext/wiki/Supported-Versions) lists v15 and v16 with planned support through 2027 and 2029 respectively. At verification the release lines included ERPNext 15.129.5 / 16.64.1 and Frappe 15.132.1 / 16.68.0. This exercise targets v15 for Python 3.12 and its established document APIs. See [installation requirements](https://docs.frappe.io/framework/user/en/installation), [Frappe Docker](https://github.com/frappe/frappe_docker), [image architectures](https://hub.docker.com/r/frappe/erpnext/tags?name=v15.129.5) and [REST API](https://docs.frappe.io/framework/user/en/api/rest).
 
-The executed Linux lab used the official ERPNext v15.129.5 and Frappe v15.132.1 source tags in a private Python 3.12 bench layout, Redis 8.0.2, MariaDB 11.8.9 and PostgreSQL 17.12. Frappe warned about MariaDB newer than 10.8. Docker's storage driver ran out of disk space even creating the PostgreSQL container. Native binaries, a loopback Gunicorn server and separate memory-backed databases allowed the live exercise to run. Their state is ephemeral.
+The verified Linux lab used the official ERPNext v15.129.5 and Frappe v15.132.1 source tags in a private Python 3.12 bench layout, Redis 8.0.2, MariaDB 11.8.9 and PostgreSQL 17.12. Frappe warned about MariaDB newer than 10.8. Docker's storage driver ran out of disk space even creating the PostgreSQL container. Native binaries, a loopback Gunicorn server and separate memory-backed databases allowed the live exercise to run. Their state is ephemeral.
 
 The supplied API-only Compose adaptation uses the official ERPNext image, MariaDB 10.11 and Redis 7. Compose configuration was validated. Container startup and macOS execution remain unverified. The registry lists both arm64 and amd64 images for this ERPNext tag. Leave architecture selection automatic on Apple Silicon. If a dependency requires emulation, enable x86 emulation in the local runtime and set DOCKER_DEFAULT_PLATFORM=linux/amd64 before starting the stack. Check the actual bundled versions below. There is no Desk frontend, scheduler, public ingress or email worker.
 
@@ -157,3 +157,16 @@ The [extension builder](model.py) copies the existing project and adds FactERP, 
 On Windows open the generated SubLedger.pbip, refresh and inspect the relationships. Add a page with DimCurrency.Currency set to AUD, cards for ERP contracted, ERP net invoiced, ERP variance and ERP payable, and a matrix of FactERP.ServiceMonth and FactERP.supplier. Use FactERP.center for cost ownership. The two active single-direction relationships share organisation and currency. The original vendor, subscription, department and 90-day calendar dimensions do not filter FactERP. Service month includes July's erroneous reference. Use monthly.csv for posting-month checks. The project has one contract snapshot. The snapshot slicer cannot time-travel through the ERP data. Verify all periods against the $140 net variance before filtering.
 
 Microsoft Analysis Services 19.120.4 deserialized 11 tables, 18 relationships and 54 measures. The Microsoft parser accepted the new M script. Neither check executes DAX, refreshes Power Query or renders Power BI. No new native visual pages were built.
+
+## Offline review
+
+The [sample tables](sample-data) contain only financial fields from the synthetic ERPNext run. The notebook defaults to these files when run in this directory. They contain 20 invoice documents including one credit, 13 payment entries and 33 control results. The raw staging store stays private. To repeat the analysis from the repository root with uv, without a live site, use a temporary environment.
+
+```bash
+uv run --no-project --python 3.12 --with pandas --with matplotlib --with ipykernel --with nbconvert \
+  jupyter nbconvert --execute --to html --no-input erp/review.ipynb --output-dir=erp/output
+```
+
+Build the extended model from the repository root with `python3 -m erp.model erp/output/PowerBI`. Use [variance.csv](sample-data/variance.csv) for the ERP input and the [finance snapshot](../analytics/sample-data) for the base project. Follow the [Windows checklist](windows.md) or [Mac browser exercise](mac.md).
+
+SubLedger retains its [MIT licence](../LICENSE). [ERPNext](https://github.com/frappe/erpnext/blob/v15.129.5/license.txt) is distributed separately under GPLv3 and [Frappe Framework](https://github.com/frappe/frappe/blob/v15.132.1/LICENSE) under MIT. The Compose file references upstream images. No ERP application code, proprietary software or vendor credentials are included.

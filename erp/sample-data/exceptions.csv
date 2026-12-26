@@ -1,0 +1,18 @@
+org,currency,source,bill,category,expected,actual,variance,explanation,investigation
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00001,2027-01-02,Missing allocation,1200.00,1200.0,0.00,No responsible department,Obtain cost owner approval
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00006,2027-01-30,Overdue,0,300.0,300.0,Open after due date,Check payment approval and dispute status
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00008,2027-01-30,Unexpected charge,0,95.0,95.0,Item outside portfolio,Request authorisation and contract
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00008,2027-01-30,Overdue,0,95.0,95.0,Open after due date,Check payment approval and dispute status
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00008,2027-01-30,Unmatched supplier,,95.0,,Supplier and item not on contract,Verify supplier master and procurement approval
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,"ACC-PINV-2026-00009, ACC-PINV-2026-00010",2027-02-04,Duplicate invoice,399.80,799.6,399.80,Multiple bills for the same service date,Compare supplier references before payment
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,"ACC-PINV-2026-00009, ACC-PINV-2026-00010",2027-02-04,Incorrect amount,399.80,799.6,399.80,Net charges differ after credits,Trace quantities and adjustments
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00010,2027-02-04,Overdue,0,399.8,399.8,Open after due date,Check payment approval and dispute status
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00016,2027-04-21,Incorrect amount,810.00,855.0,45.00,Net charges differ after credits,Trace quantities and adjustments
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00016,2027-04-21,Overdue,0,855.0,855.0,Open after due date,Check payment approval and dispute status
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00016,2027-04-21,Contract price,810.00,855.0,45.00,Single service unit differs from agreed rate,Check contract amendment or credit
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00017,2027-07-04,Incorrect period,0,399.8,399.8,Unscheduled date or posting beyond seven days,Check service date against order
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00018,2027-05-21,Partial payment,0,410.0,410.0,Allocation covers part of gross obligation,Confirm instalment terms
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00018,2027-05-21,Overdue,0,410.0,410.0,Open after due date,Check payment approval and dispute status
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,ACC-PINV-2026-00019,2027-06-04,Overdue,0,399.8,399.8,Open after due date,Check payment approval and dispute status
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,SL-6e2dbe7f/2027-03-04,2027-03-04,Missing invoice,399.80,0,-399.80,No invoice for scheduled date,Check supplier statement and adjacent periods
+f5b85039-8d7e-5ef6-b748-a3a88f90beea,AUD,SL-6e2dbe7f/2027-05-04,2027-05-04,Missing invoice,399.80,0,-399.80,No invoice for scheduled date,Check supplier statement and adjacent periods
