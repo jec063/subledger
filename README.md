@@ -18,6 +18,12 @@ The 1 January 2027 Harbour demo has 57 assignments across 70 purchased seats. It
 
 The read-only export reconciles annualized expenditure, calendar renewals, department allocations and seat opportunities by currency. The Harbour sample passed 69 checks and detected nine disposable discrepancies. Six report pages are supplied as Power BI project source. Microsoft libraries parsed the model and queries offline. Native refresh, DAX execution and rendering remain unverified.
 
+## Purchasing and accounts payable
+
+[ERPNext reconciliation lab](erp/README.md) · [Financial review notebook](erp/review.ipynb) · [PostgreSQL transformations](erp/sql/report.sql)
+
+Compare scheduled charges with submitted ERPNext invoices, supplier credits, payments and ledger entries. The isolated Australian example shows how a duplicated bill and a missing service period can offset each other in a six-month total.
+
 ## Start from a fresh checkout
 
 Requires Docker Compose v2 with BuildKit, OpenSSL, Bash, curl and jq.
