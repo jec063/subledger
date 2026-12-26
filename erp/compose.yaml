@@ -1,0 +1,70 @@
+name: harbour-erp-lab
+x-bench: &bench
+  image: frappe/erpnext:v15.129.5
+  volumes:
+    - sites:/home/frappe/frappe-bench/sites
+  networks: [lab]
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: ${ERP_ROOT:?}
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci, --skip-character-set-client-handshake]
+    volumes: [database:/var/lib/mysql]
+    networks: [lab]
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    networks: [lab]
+  warehouse:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${WAREHOUSE_PASSWORD:?}
+      POSTGRES_DB: warehouse
+    ports: ["127.0.0.1:55436:5432"]
+    volumes: [warehouse:/var/lib/postgresql/data]
+    networks: [lab]
+  init:
+    <<: *bench
+    environment:
+      ERP_ROOT: ${ERP_ROOT:?}
+      ERP_ADMIN: ${ERP_ADMIN:?}
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    entrypoint: [bash, -ec]
+    command:
+      - |
+        ls -1 apps > sites/apps.txt
+        bench set-config -g db_host db
+        bench set-config -gp db_port 3306
+        bench set-config -g redis_cache redis://redis:6379/1
+        bench set-config -g redis_queue redis://redis:6379/0
+        bench set-config -g redis_socketio redis://redis:6379/2
+        bench set-config -gp pause_scheduler 1
+        test -f sites/localhost/site_config.json || bench new-site localhost --mariadb-user-host-login-scope='%' --db-root-password "$$ERP_ROOT" --admin-password "$$ERP_ADMIN" --install-app erpnext
+  backend:
+    <<: *bench
+    depends_on:
+      init: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:18166:8000"]
+  seed:
+    <<: *bench
+    profiles: [seed]
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ./:/lab/erp:ro
+      - ../analytics/sample-data:/lab/analytics/sample-data:ro
+    environment:
+      TOKEN_FILE: /home/frappe/frappe-bench/sites/reader.token
+    entrypoint: [bash, -ec]
+    command: ["cd sites && ../env/bin/python /lab/erp/provision.py"]
+volumes:
+  database:
+  sites:
+  warehouse:
+networks:
+  lab:

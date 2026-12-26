@@ -29,3 +29,7 @@ test-results/
 /analytics/output*/
 **/.pbi/
 *.pbix
+
+/erp/private/
+/erp/output/
+.ipynb_checkpoints/
