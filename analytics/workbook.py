@@ -17,11 +17,16 @@ ET.register_namespace(
 )
 
 
-def refresh(sheet: ET.Element, table: ET.Element, rows: list[Row]) -> None:
+def refresh(
+    sheet: ET.Element,
+    table: ET.Element,
+    rows: list[Row],
+    schema: dict[str, str] = FIELDS,
+) -> None:
     data = sheet.find(X + "sheetData")
     assert data is not None
     header, prototype = list(data)
-    fields = FIELDS[table.attrib["name"]].split()
+    fields = schema[table.attrib["name"]].split()
     if [cell.findtext(X + "v") for cell in header] != fields:
         raise ValueError("Template schema mismatch")
     if len(rows) > 1048575:
@@ -52,7 +57,7 @@ def refresh(sheet: ET.Element, table: ET.Element, rows: list[Row]) -> None:
         filt.set("ref", ref)
 
 
-def verify(path: Path, t: Dataset) -> None:
+def verify(path: Path, t: Dataset, schema: dict[str, str] = FIELDS) -> None:
     book = load_workbook(path, data_only=True)
     for sheet in book:
         rows = t[sheet.title]
@@ -61,7 +66,7 @@ def verify(path: Path, t: Dataset) -> None:
         for row, values in zip(
             rows, sheet.iter_rows(min_row=2, values_only=True), strict=True
         ):
-            for k, value in zip(FIELDS[sheet.title].split(), values, strict=True):
+            for k, value in zip(schema[sheet.title].split(), values, strict=True):
                 if isinstance(value, datetime):
                     value = value.date()
                 if isinstance(value, float):
@@ -78,23 +83,28 @@ def publish(t: Dataset, folder: Path) -> None:
         ("Quick", "Quick"),
     ]:
         path = folder / f"SubLedger_{target}.xlsx"
-        with (
-            ZipFile(ROOT / "templates" / (name + ".xlsx")) as original,
-            ZipFile(path, "w", ZIP_DEFLATED) as output,
-        ):
-            replacements = {}
-            for i in range(1, 100):
-                tab = f"xl/tables/table{i}.xml"
-                if tab not in original.namelist():
-                    break
-                part = f"xl/worksheets/sheet{i}.xml"
-                sheet = ET.fromstring(original.read(part))
-                table = ET.fromstring(original.read(tab))
-                refresh(sheet, table, t[table.attrib["name"]])
-                for key, xml in ((part, sheet), (tab, table)):
-                    replacements[key] = ET.tostring(
-                        xml, encoding="utf-8", xml_declaration=True
-                    )
-            for file in original.namelist():
-                output.writestr(file, replacements.get(file, original.read(file)))
-        verify(path, t)
+        fill(ROOT / "templates" / (name + ".xlsx"), path, t, FIELDS)
+
+
+def fill(template: Path, path: Path, t: Dataset, schema: dict[str, str]) -> None:
+    """Refresh and verify a structured template against its own data dictionary."""
+    with (
+        ZipFile(template) as original,
+        ZipFile(path, "w", ZIP_DEFLATED) as output,
+    ):
+        replacements = {}
+        for i in range(1, 100):
+            tab = f"xl/tables/table{i}.xml"
+            if tab not in original.namelist():
+                break
+            part = f"xl/worksheets/sheet{i}.xml"
+            sheet = ET.fromstring(original.read(part))
+            table = ET.fromstring(original.read(tab))
+            refresh(sheet, table, t[table.attrib["name"]], schema)
+            for key, xml in ((part, sheet), (tab, table)):
+                replacements[key] = ET.tostring(
+                    xml, encoding="utf-8", xml_declaration=True
+                )
+        for file in original.namelist():
+            output.writestr(file, replacements.get(file, original.read(file)))
+    verify(path, t, schema)

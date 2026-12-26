@@ -1,0 +1,9 @@
+ERP contracted = IF([Money context], SUM(FactERP[expected]))
+ERP net invoiced = IF([Money context], SUM(FactERP[actual]))
+ERP variance = [ERP net invoiced] - [ERP contracted]
+ERP variance percent = DIVIDE([ERP variance], [ERP contracted])
+ERP GST = IF([Money context], SUM(FactERP[tax]))
+ERP payable = IF([Money context], SUM(FactERP[outstanding]))
+ERP supplier share = DIVIDE([ERP net invoiced], CALCULATE([ERP net invoiced], REMOVEFILTERS(FactERP[supplier])))
+ERP open service periods = COUNTROWS(FILTER(FactERP, FactERP[outstanding] > 0))
+ERP unmatched periods = COUNTROWS(FILTER(FactERP, FactERP[variance] <> 0))
